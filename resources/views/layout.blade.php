@@ -25,11 +25,14 @@
     @endif
   </header>
   <main>@yield('content')</main>
-  @hasSection('sticky')
-    <div class="sticky">@yield('sticky')</div>
-  @else
-    <div class="sticky"><span><small>Bingung pilih paket?</small><b>Tanya CS dulu</b></span><a class="btn solid" href="{{ route('wa') }}" rel="nofollow">Chat WhatsApp</a></div>
-  @endif
+  <div class="sticky">
+    <p class="cookie" hidden>Kami pakai cookie untuk menghitung kunjungan. Tidak ada nama atau nomor HP yang disimpan. <button type="button">Oke</button></p>
+    @hasSection('sticky')
+      @yield('sticky')
+    @else
+      <span><small>Bingung pilih paket?</small><b>Tanya CS dulu</b></span><a class="btn solid" href="{{ route('wa') }}" rel="nofollow">Chat WhatsApp</a>
+    @endif
+  </div>
 </div>
 @if($recentOrders->isNotEmpty())
   <div class="notif" hidden role="status" data-rows="{{ $recentOrders->map(fn ($o) => "{$o->honorific} di {$o->city} membeli {$o->bundle_name}")->toJson() }}"><span></span><button type="button" aria-label="Tutup notifikasi">&times;</button></div>
