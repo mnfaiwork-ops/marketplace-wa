@@ -10,11 +10,12 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
-use Laravel\Mcp\Server\Tool;
 
 #[Description('Isi metrik 30 hari dari FairTrack (unit, GMV, repeat rate persen) untuk mengurutkan paket.')]
-class SetMetrics extends Tool
+class SetMetrics extends ScopedTool
 {
+    protected string $scope = 'catalog:write';
+
     public function handle(Request $request): Response
     {
         $data = $request->validate([

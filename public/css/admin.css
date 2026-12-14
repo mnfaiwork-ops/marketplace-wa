@@ -12,10 +12,10 @@ h1,h2,h3,p{margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* Controls */
-input,textarea,button{font:inherit;color:inherit}
-input,textarea{width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface)}
+input,textarea,select,button{font:inherit;color:inherit}
+input,textarea,select{width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface)}
 input:hover,textarea:hover{border-color:var(--text-3)}
-input:focus,textarea:focus{outline:none;border-color:var(--primary-text);box-shadow:0 0 0 3px var(--primary-subtle)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--primary-text);box-shadow:0 0 0 3px var(--primary-subtle)}
 input[readonly]{background:var(--surface-alt);color:var(--text-2)}
 textarea{resize:vertical}
 label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--text-2)}
@@ -149,6 +149,21 @@ button{cursor:pointer}
 .switch[aria-checked=true] .track::after{transform:translateX(16px)}
 @media (prefers-reduced-motion:reduce){.track,.track::after{transition:none}}
 
+/* API & MCP */
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.issued{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;border-color:var(--primary-line);background:var(--primary-subtle)}
+.issued .copy{min-width:0}
+.how{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px 16px;margin:12px 0 0}
+.how dt{font-size:13px;font-weight:600;color:var(--text-2);padding-top:10px}
+.how dd{margin:0;min-width:0}
+pre{margin:8px 0 0;padding:12px;background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;font-size:12.5px;line-height:1.5;white-space:pre-wrap;word-break:break-all}
+.how dd>pre{margin:0}
+code{font-size:12.5px;overflow-wrap:anywhere}
+.choice{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.choice legend{font-size:13px;font-weight:600;color:var(--text-2);margin-bottom:4px}
+.btn.danger{color:var(--danger);border-color:#FECACA}
+.state{font-size:13px;color:var(--text-3)}
+
 /* Login */
 .login{max-width:380px;margin:12vh auto;padding:24px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:16px}
 .login h1{font-size:20px}
@@ -160,6 +175,9 @@ button{cursor:pointer}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid-2,.grid-side{grid-template-columns:minmax(0,1fr)}
   .add-cs{position:static}
+  .api-grid>.add-cs{order:-1}
+  .endpoints tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);box-shadow:none;background:var(--surface-alt)}
+  .endpoints td.name{grid-column:1/-1}
   .card.flush:has(.bundles,.links){background:none;border:0;box-shadow:none;overflow:visible}
   .bundles thead,.links thead{display:none}
   .bundles,.links,.bundles tbody,.links tbody{display:block}
@@ -201,8 +219,10 @@ button{cursor:pointer}
   .funnel.steps li{grid-template-columns:1.3fr 1fr 40px}
   .facts{grid-template-columns:minmax(0,1fr)}
   .period a{min-height:44px}
+  .how{grid-template-columns:minmax(0,1fr);gap:6px}
+  .how dt{padding-top:6px}
 
   .bundles tr,.links tr{grid-template-columns:repeat(2,minmax(0,1fr))}
   .copy{min-width:0}
-  .btn,input,textarea{min-height:44px}
+  .btn,input,textarea,select{min-height:44px}
 }

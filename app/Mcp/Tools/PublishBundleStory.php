@@ -10,11 +10,12 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
-use Laravel\Mcp\Server\Tool;
 
 #[Description('Terbitkan halaman cerita untuk paket: daftar chapter berisi title, body, dan facts opsional.')]
-class PublishBundleStory extends Tool
+class PublishBundleStory extends ScopedTool
 {
+    protected string $scope = 'catalog:write';
+
     public function handle(Request $request): Response
     {
         $data = $request->validate([

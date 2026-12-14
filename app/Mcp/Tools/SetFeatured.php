@@ -10,11 +10,12 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
-use Laravel\Mcp\Server\Tool;
 
 #[Description('Pin atau lepas pin satu paket di halaman Home.')]
-class SetFeatured extends Tool
+class SetFeatured extends ScopedTool
 {
+    protected string $scope = 'catalog:write';
+
     public function handle(Request $request): Response
     {
         $data = $request->validate(['slug' => 'required|exists:bundles,slug', 'pinned' => 'required|boolean']);

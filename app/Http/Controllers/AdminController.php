@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ApiToken;
 use App\Models\Bundle;
 use App\Models\CsAgent;
 use App\Models\Promo;
@@ -51,6 +52,7 @@ class AdminController extends Controller
             'showBundles' => Setting::flag('home_bundles'),
             'showSkinCheck' => Setting::flag('skin_check'),
             'skin' => Stats::skinCheck(7),
+            'tokens' => $page === 'api' ? ApiToken::latest()->get() : collect(),
         ]);
     }
 
@@ -121,5 +123,29 @@ class AdminController extends Controller
         $agent->update(['active' => ! $agent->active]);
 
         return back()->with('ok', "CS {$agent->name} diperbarui.");
+    }
+
+    public function tokenCreate(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:60',
+            'kind' => ['required', Rule::in(array_keys(ApiToken::KINDS))],
+            'scopes' => 'required|array|min:1',
+            'scopes.*' => [Rule::in(array_keys(ApiToken::SCOPES))],
+            'days' => 'required|integer|in:0,30,90,365',
+        ], ['scopes.required' => 'Pilih minimal satu akses.']);
+        if ($data['kind'] === 'api' && array_intersect($data['scopes'], ApiToken::MCP_ONLY)) {
+            return back()->withInput()->withErrors(['scopes' => 'Ubah katalog hanya bisa untuk token MCP. REST API hanya membaca.']);
+        }
+        [$token, $plain] = ApiToken::issue($data['name'], $data['kind'], array_unique($data['scopes']), $data['days'] ?: null, $request->user()->id);
+
+        return back()->with('ok', "Token {$token->name} dibuat. Salin sekarang, token ini tidak akan tampil lagi.")->with('issued', ['kind' => $token->kind, 'plain' => $plain]);
+    }
+
+    public function tokenRevoke(ApiToken $token)
+    {
+        $token->update(['revoked_at' => $token->revoked_at ?? now()]);
+
+        return back()->with('ok', "Token {$token->name} dicabut. Aplikasi yang memakainya langsung ditolak.");
     }
 }

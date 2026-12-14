@@ -7,6 +7,7 @@
     ['admin.page', 'promo', 'Promo', 'M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01'],
     ['admin.page', 'cs', 'Link per CS', 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'],
     ['admin.page', 'tampilan', 'Tampilan web', 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
+    ['admin.page', 'api', 'API & MCP', 'M15 7a4 4 0 1 1-3.9 5H3v3h3v3h3v-3h2.1A4 4 0 0 1 15 7zM16 11h.01'],
   ];
   $current = collect($nav)->first(fn ($n) => ($n[1] ?? 'ringkasan') === $page);
 @endphp

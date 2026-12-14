@@ -10,11 +10,12 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
-use Laravel\Mcp\Server\Tool;
 
 #[Description('Kunjungan, klik WhatsApp, kedalaman scroll cerita, dan klik per link CS.')]
-class GetClickStats extends Tool
+class GetClickStats extends ScopedTool
 {
+    protected string $scope = 'analytics:read';
+
     public function handle(Request $request): Response
     {
         $data = $request->validate(['days' => 'sometimes|integer|between:1,180']);

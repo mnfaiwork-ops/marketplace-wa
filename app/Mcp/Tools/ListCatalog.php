@@ -10,11 +10,12 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
-use Laravel\Mcp\Server\Tool;
 
 #[Description('Daftar paket (urutan tampil) dan promo beserta slug, harga, metrik, dan status.')]
-class ListCatalog extends Tool
+class ListCatalog extends ScopedTool
 {
+    protected string $scope = 'catalog:read';
+
     public function handle(Request $request): Response
     {
         return Response::json([

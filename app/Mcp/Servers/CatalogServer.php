@@ -20,6 +20,7 @@ class CatalogServer extends Server
         Tools\UpdatePromo::class,
         Tools\PublishBundleStory::class,
         Tools\GetClickStats::class,
+        Tools\GetAnalytics::class,
         Tools\AddRecentOrders::class,
     ];
 }

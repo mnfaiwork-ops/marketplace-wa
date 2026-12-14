@@ -65,4 +65,5 @@ Seeder hanya menambah data yang belum ada, jadi perubahan dari admin tidak terti
 1. `https://amura.DOMAIN/up` status 200.
 2. Tombol WhatsApp membuka nomor yang benar.
 3. `/.env` tidak bisa diakses.
-4. `/mcp` tanpa token menolak (401).
+4. `/mcp` dan `/api/v1/paket` tanpa token menolak (401).
+5. Token API dan MCP hanya dikirim lewat HTTPS. Buat token di `/admin/api` setelah domain HTTPS aktif.

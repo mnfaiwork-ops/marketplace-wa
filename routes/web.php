@@ -27,7 +27,7 @@ Route::prefix('admin')->group(function () {
     Route::post('/login', [AdminController::class, 'login'])->middleware(['guest', 'throttle:5,1']);
     Route::middleware('auth')->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('admin');
-        Route::get('/{page}', [AdminController::class, 'index'])->whereIn('page', ['analitik', 'paket', 'promo', 'cs', 'tampilan'])->name('admin.page');
+        Route::get('/{page}', [AdminController::class, 'index'])->whereIn('page', ['analitik', 'paket', 'promo', 'cs', 'tampilan', 'api'])->name('admin.page');
         Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
         Route::post('/cek-kulit', [AdminController::class, 'skinCheck'])->name('admin.skin_check');
         Route::post('/home-paket', [AdminController::class, 'homeBundles'])->name('admin.home_bundles');
@@ -36,5 +36,7 @@ Route::prefix('admin')->group(function () {
         Route::post('/promo/{promo}', [AdminController::class, 'promo'])->name('admin.promo');
         Route::post('/cs', [AdminController::class, 'agent'])->name('admin.agent');
         Route::post('/cs/{agent}', [AdminController::class, 'agentToggle'])->name('admin.agent.toggle');
+        Route::post('/api/token', [AdminController::class, 'tokenCreate'])->name('admin.token');
+        Route::post('/api/token/{token}/cabut', [AdminController::class, 'tokenRevoke'])->name('admin.token.revoke');
     });
 });
