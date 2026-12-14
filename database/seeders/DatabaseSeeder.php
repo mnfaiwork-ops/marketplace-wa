@@ -16,7 +16,10 @@ class DatabaseSeeder extends Seeder
 
         foreach (['products' => Product::class, 'bundles' => Bundle::class, 'promos' => Promo::class] as $key => $model) {
             foreach ($data[$key] as $position => $row) {
-                $model::firstOrCreate(['slug' => $row['slug']], $row + ['position' => $position + 1]);
+                $item = $model::firstOrCreate(['slug' => $row['slug']], $row + ['position' => $position + 1]);
+                if (isset($row['promo_slug']) && ! $item->promo_slug) {
+                    $item->update(['promo_slug' => $row['promo_slug']]);
+                }
             }
         }
     }

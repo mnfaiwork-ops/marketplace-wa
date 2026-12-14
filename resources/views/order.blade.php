@@ -1,6 +1,7 @@
 @extends('layout')
 @section('title', 'Pesan '.$bundle->name)
 @section('back', 'Pesan')
+@section('up', route('bundle', $bundle->slug))
 @section('content')
 <section class="block">
   <h1>Pesan lewat WhatsApp</h1>

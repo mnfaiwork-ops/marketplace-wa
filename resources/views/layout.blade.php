@@ -16,8 +16,9 @@
 <div class="page wide">
   <header class="top">
     @hasSection('back')
-      <a href="{{ route('home') }}"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.5 4 6.5 10l6 6"/></svg><b>@yield('back')</b></a>
-      <span class="logo">{{ brand_name() }}</span>
+      <a class="back" href="@yield('up', route('home'))" data-back aria-label="Kembali"><svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.5 4 6.5 10l6 6"/></svg></a>
+      <span class="title">@yield('back')</span>
+      <a href="{{ route('home') }}" class="logo small-logo">{{ brand_name() }}</a>
     @else
       <a href="{{ route('home') }}" class="logo">{{ brand_name() }}</a>
       @unless(request()->routeIs('home'))<a href="{{ route('bundles') }}">Semua paket</a>@endunless

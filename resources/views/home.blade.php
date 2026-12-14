@@ -11,7 +11,7 @@
         <span class="tag">{{ $p->when_label }}</span>
         <span class="small muted" style="margin-top:auto">{{ $p->price_prefix }} @if($p->was_price)<s>{{ rupiah($p->was_price) }}</s>@endif</span>
         @if($p->price)<b>{{ rupiah($p->price) }}</b>@endif
-        <a class="btn solid" href="{{ route('promos') }}">Lihat promo</a>
+        <a class="btn solid" href="{{ route('promo', $p->slug) }}">Lihat promo</a>
       </div>
     </div>
     @endforeach

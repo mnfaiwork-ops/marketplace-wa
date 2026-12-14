@@ -3,7 +3,7 @@
 $item = fn (string $name, string $when, int $was, int $now) => compact('name', 'when', 'was', 'now');
 $serum = fn (string $when) => $item('Perfect Glowing Serum 20 mL', $when, 90000, 75000);
 $night = $item('Intensive Whitening Night Cream 20 g', 'Malam', 95000, 85500);
-$pg = ['price_ends_on' => '2026-12-20', 'tag' => 'Mega Sale Serum PG', 'draft' => true];
+$pg = ['price_ends_on' => '2026-12-20', 'tag' => 'Mega Sale Serum PG', 'promo_slug' => 'mega-sale-serum-pg', 'draft' => true];
 
 return [
     'products' => [

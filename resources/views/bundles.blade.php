@@ -1,6 +1,7 @@
 @extends('layout')
 @section('title', 'Semua paket')
 @section('back', 'Semua paket')
+@section('up', route('home'))
 @section('content')
 <nav class="chips" aria-label="Kebutuhan">
   <a class="btn" href="{{ route('bundles') }}" aria-current="{{ $need ? 'false' : 'true' }}">Semua</a>

@@ -1,6 +1,7 @@
 @extends('layout')
 @section('title', 'Cara pakai')
 @section('back', 'Cara pakai')
+@section('up', route('home'))
 @section('content')
 <section class="block">
   <form method="get"><label>Paket yang kamu pakai

@@ -1,6 +1,7 @@
 @extends('layout')
 @section('title', $product->name)
 @section('back', 'Produk')
+@section('up', route('home'))
 @section('content')
 <section class="block">
   @if($product->image)<img src="{{ brand_img($product->image) }}" alt="{{ $product->name }}">@else<div class="slot">Foto {{ $product->short }}</div>@endif

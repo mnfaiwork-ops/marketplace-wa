@@ -33,6 +33,17 @@ class ShopTest extends TestCase
         $this->get('/paket/tidak-ada')->assertNotFound()->assertSee('Lihat paket yang ada');
     }
 
+    public function test_promo_page_lists_only_its_bundles(): void
+    {
+        $this->get('/promo')->assertOk()->assertSee('Lihat 3 paketnya')->assertSee('/promo/mega-sale-gold-serum', false);
+        $this->get('/promo/mega-sale-gold-serum')->assertOk()
+            ->assertSee('Gold Lawan Flek')->assertSee('Gold Sampai Malam')
+            ->assertDontSee('Spot &amp; Sun', false)->assertDontSee('Beli 2 New Gold Serum');
+        $this->get('/promo/tebus-seribu-liburan')->assertOk()->assertSee('mulai 21 Desember');
+        $this->travelTo('2026-12-21 10:00:00');
+        $this->get('/promo/mega-sale-gold-serum')->assertNotFound();
+    }
+
     public function test_reglow_catalogue_renders(): void
     {
         config(['brand.key' => 'reglow']);

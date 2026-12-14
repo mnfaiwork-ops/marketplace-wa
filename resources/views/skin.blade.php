@@ -1,6 +1,7 @@
 @extends('layout')
 @section('title', 'Pilih jenis kulit')
 @section('back', 'Jenis kulit')
+@section('up', route('home'))
 @php
 $types = [
   'kering' => ['Kering', 'kulit-kering.jpg', 'Sering terasa ketarik setelah cuci muka, kadang mengelupas.', 'gold-sampai-malam', 'Oleskan krim selagi wajah masih sedikit lembap.'],

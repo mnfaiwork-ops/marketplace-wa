@@ -1,6 +1,7 @@
 @extends('layout')
 @section('title', $bundle->name)
 @section('back', 'Paket')
+@section('up', route('bundles'))
 @section('viewed', $bundle->slug)
 @section('content')
 @if(config('brand.key') === 'reglow')

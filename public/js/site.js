@@ -7,6 +7,11 @@
     set: v => { try { localStorage.setItem('seen', JSON.stringify(v)); } catch {} },
   };
 
+  const back = $('[data-back]');
+  if (back && document.referrer.startsWith(location.origin) && history.length > 1) {
+    back.onclick = e => { e.preventDefault(); history.back(); };
+  }
+
   const slides = $('.slides');
   if (slides) {
     const items = $$('.slide', slides);

@@ -83,7 +83,20 @@ class SiteController extends Controller
 
     public function promos()
     {
-        return view('promos', ['promos' => Promo::visible()->get()]);
+        $counts = Bundle::where('published', true)->whereNotNull('promo_slug')
+            ->selectRaw('promo_slug, count(*) as n')->groupBy('promo_slug')->pluck('n', 'promo_slug');
+
+        return view('promos', ['promos' => Promo::visible()->get(), 'counts' => $counts]);
+    }
+
+    public function promo(string $slug)
+    {
+        $promo = Promo::visible()->where('slug', $slug)->firstOrFail();
+
+        return view('promo', [
+            'promo' => $promo,
+            'bundles' => Bundle::ranked()->where('promo_slug', $slug),
+        ]);
     }
 
     public function skin()

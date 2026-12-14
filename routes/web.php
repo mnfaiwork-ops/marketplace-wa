@@ -12,6 +12,7 @@ Route::middleware(TrackSource::class)->group(function () {
     Route::get('/produk/{slug}', [SiteController::class, 'product'])->name('product');
     Route::get('/cara-pakai', [SiteController::class, 'routine'])->name('routine');
     Route::get('/promo', [SiteController::class, 'promos'])->name('promos');
+    Route::get('/promo/{slug}', [SiteController::class, 'promo'])->name('promo');
     Route::get('/pilih', [SiteController::class, 'skin'])->name('skin');
     Route::get('/pesan/{slug}', [SiteController::class, 'order'])->name('order');
 });
