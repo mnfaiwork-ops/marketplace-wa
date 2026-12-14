@@ -25,6 +25,7 @@ Route::prefix('admin')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('admin');
         Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
+        Route::post('/home-paket', [AdminController::class, 'homeBundles'])->name('admin.home_bundles');
         Route::post('/paket/{bundle}', [AdminController::class, 'bundle'])->name('admin.bundle');
         Route::post('/paket/{bundle}/{field}', [AdminController::class, 'toggle'])->name('admin.toggle');
         Route::post('/promo/{promo}', [AdminController::class, 'promo'])->name('admin.promo');

@@ -37,8 +37,9 @@
   <a class="btn" href="{{ route('bundles') }}">Semua paket</a>
   <a class="btn" href="{{ route('promos') }}">Promo</a>
 </div>
-@if($bundles->contains('draft', true))<p class="draft">Draft: paket dan nama masih menunggu QC.</p>@endif
+@if($showBundles && $bundles->contains('draft', true))<p class="draft">Draft: paket dan nama masih menunggu QC.</p>@endif
 
+@if($showBundles)
 <section class="block" id="paket">
   <div>
     <h2>{{ $hasMetrics ? 'Paling sering dipesan ulang' : 'Paket bulan ini' }}</h2>
@@ -59,6 +60,7 @@
     @endforeach
   </div>
 </section>
+@endif
 
 <section class="block" id="produk">
   <h2>Produk satuan</h2>

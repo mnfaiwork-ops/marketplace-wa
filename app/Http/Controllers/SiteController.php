@@ -6,6 +6,7 @@ use App\Models\Bundle;
 use App\Models\Event;
 use App\Models\Product;
 use App\Models\Promo;
+use App\Models\Setting;
 use App\Models\RecentOrder;
 use App\Services\Wa;
 use Illuminate\Http\Request;
@@ -34,6 +35,7 @@ class SiteController extends Controller
             'promos' => Promo::visible()->get(),
             'hasMetrics' => $bundles->contains(fn ($b) => $b->units_30d !== null),
             'hasRoutine' => $bundles->contains(fn ($b) => (bool) $b->routine),
+            'showBundles' => Setting::flag('home_bundles'),
         ]);
     }
 

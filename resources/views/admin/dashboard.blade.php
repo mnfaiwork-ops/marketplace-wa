@@ -12,6 +12,11 @@
 
   <section>
     <h2>Paket di Home</h2>
+    <form method="post" action="{{ route('admin.home_bundles') }}" class="inline">@csrf
+      <span>Bagian "Paket bulan ini" di Home: <b>{{ $showBundles ? 'tampil' : 'disembunyikan' }}</b></span>
+      <button aria-pressed="{{ $showBundles ? 'true' : 'false' }}">{{ $showBundles ? 'Sembunyikan' : 'Tampilkan' }}</button>
+    </form>
+    <p>Saat disembunyikan, paket tetap bisa dibuka lewat Semua paket, halaman promo, dan link langsung.</p>
     <p>Urutan: paket yang dipin, lalu skor unit, GMV, dan repeat rate 30 hari, lalu nomor urut.</p>
     <div class="scroll"><table>
       <thead><tr><th>#</th><th>Paket</th><th>Unit</th><th>GMV</th><th>Repeat</th><th>Klik WA</th><th>Harga promo, harga coret, promo sampai, nomor urut</th><th>Status</th></tr></thead>

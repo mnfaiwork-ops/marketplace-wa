@@ -33,6 +33,18 @@ class ShopTest extends TestCase
         $this->get('/paket/tidak-ada')->assertNotFound()->assertSee('Lihat paket yang ada');
     }
 
+    public function test_home_bundles_hidden_until_admin_shows_them(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('id="paket"', false)->assertSee('Semua paket');
+
+        $admin = User::factory()->create();
+        $this->actingAs($admin)->post('/admin/home-paket')->assertRedirect();
+        $this->get('/')->assertSee('id="paket"', false)->assertSee('Gold Lawan Flek');
+
+        $this->post('/admin/home-paket');
+        $this->get('/')->assertDontSee('id="paket"', false);
+    }
+
     public function test_promo_page_lists_only_its_bundles(): void
     {
         $this->get('/promo')->assertOk()->assertSee('Lihat 3 paketnya')->assertSee('/promo/mega-sale-gold-serum', false);

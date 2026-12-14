@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Bundle;
 use App\Models\CsAgent;
 use App\Models\Promo;
+use App\Models\Setting;
 use App\Services\Stats;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -45,7 +46,16 @@ class AdminController extends Controller
             'promos' => Promo::orderBy('position')->get(),
             'agents' => CsAgent::orderBy('code')->get(),
             'stats' => Stats::summary(7),
+            'showBundles' => Setting::flag('home_bundles'),
         ]);
+    }
+
+    public function homeBundles()
+    {
+        $on = ! Setting::flag('home_bundles');
+        Setting::setFlag('home_bundles', $on);
+
+        return back()->with('ok', $on ? 'Paket bulan ini sekarang tampil di Home.' : 'Paket bulan ini disembunyikan dari Home.');
     }
 
     public function toggle(Bundle $bundle, string $field)
