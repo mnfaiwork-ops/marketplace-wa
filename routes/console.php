@@ -19,6 +19,7 @@ Artisan::command('admin:create {email}', function (string $email) {
 })->purpose('Buat atau reset password admin');
 
 Schedule::call(function () {
-    Event::where('created_at', '<', now()->subDays(180))->delete();
+    // Analytics kept 13 months (Fai, 14 Dec 2026).
+    Event::where('created_at', '<', now()->subMonths(13))->delete();
     RecentOrder::where('ordered_at', '<', now()->subDays(7))->delete();
 })->daily();

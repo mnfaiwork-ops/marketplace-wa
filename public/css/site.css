@@ -44,6 +44,10 @@ s{color:var(--muted);font-size:12px;font-weight:400}
 .slot.wide{aspect-ratio:16/9}
 .chips{display:flex;gap:8px;flex-wrap:wrap;padding:16px 16px 0}
 .sticky{position:sticky;bottom:0;z-index:5;background:var(--card);border-top:var(--bw) solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sticky{flex-wrap:wrap}
+.cookie{flex-basis:100%;margin:0;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12.5px;line-height:1.45;color:var(--muted);padding-bottom:10px;border-bottom:1px solid var(--line)}
+.cookie[hidden]{display:none}
+.cookie button{flex:none;min-height:44px;min-width:56px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;font-weight:600;color:var(--ink,inherit);cursor:pointer}
 .sticky small{display:block;font-size:12px;color:var(--muted)}
 .carousel{margin:16px 16px 0}
 .slides{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}

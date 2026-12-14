@@ -7,6 +7,15 @@
     set: v => { try { localStorage.setItem('seen', JSON.stringify(v)); } catch {} },
   };
 
+  const cookie = document.querySelector('.cookie');
+  if (cookie) {
+    try { cookie.hidden = localStorage.getItem('cookie-ok') === '1'; } catch { cookie.hidden = false; }
+    cookie.querySelector('button').addEventListener('click', () => {
+      cookie.hidden = true;
+      try { localStorage.setItem('cookie-ok', '1'); } catch {}
+    });
+  }
+
   // Anonymous page analytics. The server ties these to random cookie ids only.
   const pv = document.body.dataset.pv;
   const beacon = data => { if (pv && navigator.sendBeacon) navigator.sendBeacon('/t', new URLSearchParams({ pv, ...data })); };
