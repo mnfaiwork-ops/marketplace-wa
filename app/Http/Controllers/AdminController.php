@@ -47,6 +47,8 @@ class AdminController extends Controller
             'agents' => CsAgent::orderBy('code')->get(),
             'stats' => Stats::summary(7),
             'showBundles' => Setting::flag('home_bundles'),
+            'showSkinCheck' => Setting::flag('skin_check'),
+            'skin' => Stats::skinCheck(7),
         ]);
     }
 
@@ -56,6 +58,14 @@ class AdminController extends Controller
         Setting::setFlag('home_bundles', $on);
 
         return back()->with('ok', $on ? 'Paket bulan ini sekarang tampil di Home.' : 'Paket bulan ini disembunyikan dari Home.');
+    }
+
+    public function skinCheck()
+    {
+        $on = ! Setting::flag('skin_check');
+        Setting::setFlag('skin_check', $on);
+
+        return back()->with('ok', $on ? 'Cek kulit sekarang tampil di Home.' : 'Cek kulit disembunyikan. Link langsung ke halamannya juga ditutup.');
     }
 
     public function toggle(Bundle $bundle, string $field)

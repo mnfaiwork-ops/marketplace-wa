@@ -9,6 +9,8 @@ use App\Mcp\Tools\SetMetrics;
 use App\Models\Bundle;
 use App\Models\CsAgent;
 use App\Models\Event;
+use App\Models\Setting;
+use App\Models\SkinCheck;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -43,6 +45,50 @@ class ShopTest extends TestCase
 
         $this->post('/admin/home-paket');
         $this->get('/')->assertDontSee('id="paket"', false);
+    }
+
+    public function test_skin_check_hidden_until_admin_shows_it(): void
+    {
+        $this->get('/')->assertDontSee('/cek-kulit', false);
+        $this->get('/cek-kulit')->assertNotFound();
+        $this->post('/cek-kulit', ['concern' => 'flek', 'skin' => 'normal', 'time' => 'pagi'])->assertNotFound();
+
+        $this->actingAs(User::factory()->create())->post('/admin/cek-kulit')->assertRedirect();
+        $this->get('/admin')->assertSee('Cek kulit, 7 hari terakhir');
+        $this->get('/')->assertSee('/cek-kulit', false)->assertSee('Mulai cek kulit');
+        $this->get('/cek-kulit')->assertOk()->assertSee('Yang paling mengganggu sekarang?');
+
+        $this->post('/admin/cek-kulit');
+        $this->get('/cek-kulit')->assertNotFound();
+    }
+
+    public function test_skin_check_recommends_bundle_and_carries_answers_to_wa(): void
+    {
+        Setting::setFlag('skin_check', true);
+
+        $this->post('/cek-kulit', ['concern' => 'flek'])->assertSessionHasErrors();
+        $this->assertSame(0, SkinCheck::count());
+
+        $response = $this->post('/cek-kulit', ['concern' => 'flek', 'skin' => 'tzone', 'time' => 'pagi']);
+        $check = SkinCheck::sole();
+        $response->assertRedirect("/cek-kulit/hasil/{$check->id}");
+        $this->assertContains('flek', Bundle::where('slug', $check->bundle_slug)->value('needs'));
+
+        $this->get("/cek-kulit/hasil/{$check->id}")->assertOk()
+            ->assertSee('Fokus ke flek dulu')->assertSee('Tanya paket ini di WhatsApp')->assertSee('Ini bukan diagnosis');
+
+        $wa = $this->get('/wa?'.http_build_query(['paket' => $check->bundle_slug, 'catatan' => 'Hasil cek kulit: flek atau noda gelap.', 'cek' => $check->id]));
+        $this->assertStringContainsString(rawurlencode('Hasil cek kulit: flek atau noda gelap.'), $wa->headers->get('Location'));
+        $this->assertTrue($check->fresh()->clicked_wa);
+    }
+
+    public function test_skin_check_sends_sensitive_skin_to_cs(): void
+    {
+        Setting::setFlag('skin_check', true);
+        $this->post('/cek-kulit', ['concern' => 'sensitif', 'skin' => 'kering', 'time' => 'malam']);
+        $check = SkinCheck::sole();
+        $this->assertNull($check->bundle_slug);
+        $this->get("/cek-kulit/hasil/{$check->id}")->assertSee('Konsultasi di WhatsApp')->assertDontSee('Tanya paket ini di WhatsApp');
     }
 
     public function test_promo_page_lists_only_its_bundles(): void

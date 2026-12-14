@@ -37,6 +37,15 @@
   <a class="btn" href="{{ route('bundles') }}">Semua paket</a>
   <a class="btn" href="{{ route('promos') }}">Promo</a>
 </div>
+@if($showSkinCheck)
+<section class="block">
+  <a class="card skin-entry" href="{{ route('skin_check') }}">
+    <h3>Cek kulit lewat 3 pertanyaan</h3>
+    <p class="muted">Pilih jawaban yang paling mirip kondisimu. Hasilnya paket yang pas, lalu CS lanjut bantu di WhatsApp.</p>
+    <span class="btn solid">Mulai cek kulit</span>
+  </a>
+</section>
+@endif
 @if($showBundles && $bundles->contains('draft', true))<p class="draft">Draft: paket dan nama masih menunggu QC.</p>@endif
 
 @if($showBundles)

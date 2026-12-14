@@ -11,12 +11,30 @@
   </div>
 
   <section>
+    <h2>Fitur di halaman customer</h2>
+    <p>Berlaku untuk brand ini saja.</p>
+    <div class="features">
+      <form method="post" action="{{ route('admin.home_bundles') }}" class="feature">@csrf
+        <div><b>Paket bulan ini di Home</b><span>Daftar paket di bawah banner promo. Paket tetap bisa dibuka lewat Semua paket, halaman promo, dan link langsung.</span></div>
+        <div><span class="state {{ $showBundles ? 'on' : '' }}">{{ $showBundles ? 'Tampil' : 'Disembunyikan' }}</span><button aria-pressed="{{ $showBundles ? 'true' : 'false' }}">{{ $showBundles ? 'Sembunyikan' : 'Tampilkan' }}</button></div>
+      </form>
+      <form method="post" action="{{ route('admin.skin_check') }}" class="feature">@csrf
+        <div><b>Cek kulit</b><span>Kartu di Home dan halaman kuis 3 pertanyaan. Saat disembunyikan, link langsung ke halaman ini juga ditutup.</span></div>
+        <div><span class="state {{ $showSkinCheck ? 'on' : '' }}">{{ $showSkinCheck ? 'Tampil' : 'Disembunyikan' }}</span><button aria-pressed="{{ $showSkinCheck ? 'true' : 'false' }}">{{ $showSkinCheck ? 'Sembunyikan' : 'Tampilkan' }}</button></div>
+      </form>
+    </div>
+    <h3>Cek kulit, 7 hari terakhir</h3>
+    <p>Tanpa nama dan tanpa nomor HP.</p>
+    <div class="figures">
+      <div><b>{{ $skin['views'] }}</b><span>buka halaman cek</span></div>
+      <div><b>{{ $skin['done'] }}</b><span>selesai menjawab</span></div>
+      <div><b>{{ $skin['wa'] }}</b><span>klik WhatsApp dari hasil</span></div>
+      <div><b class="word">{{ $skin['top'] ?? '-' }}</b><span>keluhan terbanyak</span></div>
+    </div>
+  </section>
+
+  <section>
     <h2>Paket di Home</h2>
-    <form method="post" action="{{ route('admin.home_bundles') }}" class="inline">@csrf
-      <span>Bagian "Paket bulan ini" di Home: <b>{{ $showBundles ? 'tampil' : 'disembunyikan' }}</b></span>
-      <button aria-pressed="{{ $showBundles ? 'true' : 'false' }}">{{ $showBundles ? 'Sembunyikan' : 'Tampilkan' }}</button>
-    </form>
-    <p>Saat disembunyikan, paket tetap bisa dibuka lewat Semua paket, halaman promo, dan link langsung.</p>
     <p>Urutan: paket yang dipin, lalu skor unit, GMV, dan repeat rate 30 hari, lalu nomor urut.</p>
     <div class="scroll"><table>
       <thead><tr><th>#</th><th>Paket</th><th>Unit</th><th>GMV</th><th>Repeat</th><th>Klik WA</th><th>Harga promo, harga coret, promo sampai, nomor urut</th><th>Status</th></tr></thead>

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Event;
+use App\Models\SkinCheck;
 
 class Stats
 {
@@ -22,6 +23,20 @@ class Stats
                 ->selectRaw("coalesce(cs, src, '-') as link, count(*) filter (where type = 'visit') as visits, count(*) filter (where type = 'wa_click') as clicks")
                 ->groupByRaw("coalesce(cs, src, '-')")->get()
                 ->mapWithKeys(fn ($r) => [$r->link => ['visits' => (int) $r->visits, 'clicks' => (int) $r->clicks]])->all(),
+        ];
+    }
+
+    public static function skinCheck(int $days = 7): array
+    {
+        $since = now()->subDays($days);
+        $checks = SkinCheck::where('created_at', '>=', $since);
+        $top = (clone $checks)->selectRaw('concern, count(*) as n')->groupBy('concern')->orderByDesc('n')->first();
+
+        return [
+            'views' => Event::where('type', 'skin_view')->where('created_at', '>=', $since)->count(),
+            'done' => (clone $checks)->count(),
+            'wa' => (clone $checks)->where('clicked_wa', true)->count(),
+            'top' => $top ? SkinQuiz::QUESTIONS['concern'][1][$top->concern].' ('.$top->n.')' : null,
         ];
     }
 }

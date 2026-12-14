@@ -8,6 +8,8 @@ use App\Models\Product;
 use App\Models\Promo;
 use App\Models\Setting;
 use App\Models\RecentOrder;
+use App\Models\SkinCheck;
+use App\Services\SkinQuiz;
 use App\Services\Wa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
@@ -36,6 +38,7 @@ class SiteController extends Controller
             'hasMetrics' => $bundles->contains(fn ($b) => $b->units_30d !== null),
             'hasRoutine' => $bundles->contains(fn ($b) => (bool) $b->routine),
             'showBundles' => Setting::flag('home_bundles'),
+            'showSkinCheck' => Setting::flag('skin_check'),
         ]);
     }
 
@@ -108,6 +111,39 @@ class SiteController extends Controller
         return view('skin', ['bundles' => Bundle::ranked()->keyBy('slug')]);
     }
 
+    public function skinCheck()
+    {
+        abort_unless(Setting::flag('skin_check'), 404);
+        Event::create(['type' => 'skin_view', 'cs' => session('cs'), 'src' => session('src')]);
+
+        return view('cek-kulit', ['questions' => SkinQuiz::QUESTIONS]);
+    }
+
+    public function skinCheckSubmit(Request $request)
+    {
+        abort_unless(Setting::flag('skin_check'), 404);
+        $answers = $request->validate(SkinQuiz::rules(), ['required' => 'Jawab ketiga pertanyaan dulu, ya.']);
+        $bundle = SkinQuiz::bundle($answers, Bundle::ranked());
+        $check = SkinCheck::create($answers + ['bundle_slug' => $bundle?->slug, 'cs' => session('cs'), 'src' => session('src')]);
+
+        return redirect()->route('skin_check.result', $check);
+    }
+
+    public function skinCheckResult(SkinCheck $check)
+    {
+        abort_unless(Setting::flag('skin_check'), 404);
+        $answers = $check->only(['concern', 'skin', 'time']);
+        $bundle = $check->bundle_slug ? Bundle::where('slug', $check->bundle_slug)->where('published', true)->first() : null;
+
+        return view('cek-kulit-hasil', [
+            'check' => $check,
+            'bundle' => $bundle,
+            'headline' => SkinQuiz::HEADLINES[$check->concern],
+            'labels' => SkinQuiz::labels($answers),
+            'note' => SkinQuiz::note($answers),
+        ]);
+    }
+
     public function order(string $slug)
     {
         $bundle = Bundle::where('slug', $slug)->where('published', true)->where('available', true)->firstOrFail();
@@ -123,6 +159,7 @@ class SiteController extends Controller
             'produk' => 'nullable|string|max:80',
             'promo' => 'nullable|string|max:80',
             'catatan' => 'nullable|string|max:200',
+            'cek' => 'nullable|integer',
         ]);
 
         $bundle = isset($input['paket']) ? Bundle::where('slug', $input['paket'])->where('published', true)->first() : null;
@@ -138,6 +175,10 @@ class SiteController extends Controller
 
         if (! empty($input['catatan'])) {
             $message .= ' Catatan: '.$input['catatan'];
+        }
+
+        if (isset($input['cek'])) {
+            SkinCheck::whereKey($input['cek'])->update(['clicked_wa' => true]);
         }
 
         Event::create(['type' => 'wa_click', 'bundle_slug' => $bundle?->slug, 'cs' => session('cs'), 'src' => session('src')]);
