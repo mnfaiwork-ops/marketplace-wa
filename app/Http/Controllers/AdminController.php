@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Bundle;
+use App\Models\CsAgent;
+use App\Models\Promo;
+use App\Services\Stats;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
+
+class AdminController extends Controller
+{
+    public function loginForm()
+    {
+        return view('admin.login');
+    }
+
+    public function login(Request $request)
+    {
+        $credentials = $request->validate(['email' => 'required|email', 'password' => 'required|string']);
+
+        if (! Auth::attempt($credentials)) {
+            return back()->withErrors(['email' => 'Email atau password salah.'])->onlyInput('email');
+        }
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('admin'));
+    }
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login');
+    }
+
+    public function index()
+    {
+        return view('admin.dashboard', [
+            'bundles' => Bundle::ranked()->concat(Bundle::where('published', false)->get()),
+            'promos' => Promo::orderBy('position')->get(),
+            'agents' => CsAgent::orderBy('code')->get(),
+            'stats' => Stats::summary(7),
+        ]);
+    }
+
+    public function toggle(Bundle $bundle, string $field)
+    {
+        abort_unless(in_array($field, ['pinned', 'published', 'available', 'draft'], true), 404);
+        $bundle->update([$field => ! $bundle->$field]);
+
+        return back()->with('ok', "{$bundle->name} diperbarui.");
+    }
+
+    public function bundle(Request $request, Bundle $bundle)
+    {
+        $bundle->update($request->validate([
+            'price' => 'required|integer|min:1000',
+            'was_price' => 'nullable|integer|min:1000',
+            'price_ends_on' => 'nullable|date',
+            'position' => 'required|integer|min:0|max:999',
+        ]));
+
+        return back()->with('ok', "{$bundle->name} disimpan.");
+    }
+
+    public function promo(Request $request, Promo $promo)
+    {
+        $data = $request->validate([
+            'title' => 'required|string|max:120',
+            'body' => 'required|string|max:500',
+            'when_label' => 'required|string|max:80',
+            'starts_on' => 'nullable|date',
+            'ends_on' => ['nullable', 'date', Rule::when($request->filled('starts_on'), 'after_or_equal:starts_on')],
+        ]);
+        $promo->update($data + ['active' => $request->boolean('active')]);
+
+        return back()->with('ok', "{$promo->title} disimpan.");
+    }
+
+    public function agent(Request $request)
+    {
+        $data = $request->validate([
+            'code' => 'required|alpha_dash|max:40',
+            'name' => 'required|string|max:60',
+            'wa_number' => ['required', 'regex:/^62\d{8,14}$/'],
+        ], ['wa_number.regex' => 'Nomor WA diawali 62, angka saja.']);
+        CsAgent::updateOrCreate(['code' => $data['code']], $data + ['active' => true]);
+
+        return back()->with('ok', "CS {$data['name']} disimpan.");
+    }
+
+    public function agentToggle(CsAgent $agent)
+    {
+        $agent->update(['active' => ! $agent->active]);
+
+        return back()->with('ok', "CS {$agent->name} diperbarui.");
+    }
+}

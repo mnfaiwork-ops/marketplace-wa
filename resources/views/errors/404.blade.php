@@ -1,0 +1,3 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Halaman tidak ada · {{ brand_name() }}</title><link rel="stylesheet" href="{{ asset('css/site.css') }}"></head>
+<body class="{{ config('brand.key') }}"><div class="page"><section class="block"><h1>Halaman ini sudah tidak ada.</h1><p>Link bisa jadi dari promo lama. Paket yang masih bisa dipesan ada di halaman paket.</p><a class="btn solid" href="{{ url('/paket') }}">Lihat paket yang ada</a><a class="btn" href="{{ url('/wa') }}">Tanya CS</a></section></div></body></html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>@yield('title', 'Paket, promo, dan cara pakai') · {{ brand_name() }}</title>
+<meta name="description" content="Paket, promo, dan cara pakai {{ brand_name() }}. Pesan langsung lewat WhatsApp CS.">
+<meta property="og:title" content="Paket, promo, dan cara pakai {{ brand_name() }}.">
+<meta property="og:description" content="Pesan langsung lewat WhatsApp CS.">
+<meta property="og:image" content="{{ brand_img('kv-megasale.jpg') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@400;600;700&family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}">
+</head>
+<body class="{{ config('brand.key') }}" @hasSection('viewed') data-bundle="@yield('viewed')" @endif>
+<div class="page wide">
+  <header class="top">
+    @hasSection('back')
+      <a href="{{ route('home') }}"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.5 4 6.5 10l6 6"/></svg><b>@yield('back')</b></a>
+      <span class="logo">{{ brand_name() }}</span>
+    @else
+      <a href="{{ route('home') }}" class="logo">{{ brand_name() }}</a>
+      @unless(request()->routeIs('home'))<a href="{{ route('bundles') }}">Semua paket</a>@endunless
+    @endif
+  </header>
+  <main>@yield('content')</main>
+  @hasSection('sticky')
+    <div class="sticky">@yield('sticky')</div>
+  @else
+    <div class="sticky"><span><small>Bingung pilih paket?</small><b>Tanya CS dulu</b></span><a class="btn solid" href="{{ route('wa') }}" rel="nofollow">Chat WhatsApp</a></div>
+  @endif
+</div>
+@if($recentOrders->isNotEmpty())
+  <div class="notif" hidden role="status" data-rows="{{ $recentOrders->map(fn ($o) => "{$o->honorific} di {$o->city} membeli {$o->bundle_name}")->toJson() }}"><span></span><button type="button" aria-label="Tutup notifikasi">&times;</button></div>
+@endif
+<script src="{{ asset('js/site.js') }}?v={{ filemtime(public_path('js/site.js')) }}" defer></script>
+</body>
+</html>

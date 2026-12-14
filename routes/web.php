@@ -1,0 +1,33 @@
+<?php
+
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\SiteController;
+use App\Http\Middleware\TrackSource;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(TrackSource::class)->group(function () {
+    Route::get('/', [SiteController::class, 'home'])->name('home');
+    Route::get('/paket', [SiteController::class, 'bundles'])->name('bundles');
+    Route::get('/paket/{slug}', [SiteController::class, 'bundle'])->name('bundle');
+    Route::get('/produk/{slug}', [SiteController::class, 'product'])->name('product');
+    Route::get('/cara-pakai', [SiteController::class, 'routine'])->name('routine');
+    Route::get('/promo', [SiteController::class, 'promos'])->name('promos');
+    Route::get('/pilih', [SiteController::class, 'skin'])->name('skin');
+    Route::get('/pesan/{slug}', [SiteController::class, 'order'])->name('order');
+});
+Route::get('/wa', [SiteController::class, 'wa'])->middleware('throttle:30,1')->name('wa');
+Route::post('/t', [SiteController::class, 'track'])->middleware('throttle:60,1')->name('track');
+
+Route::prefix('admin')->group(function () {
+    Route::get('/login', [AdminController::class, 'loginForm'])->middleware('guest')->name('login');
+    Route::post('/login', [AdminController::class, 'login'])->middleware(['guest', 'throttle:5,1']);
+    Route::middleware('auth')->group(function () {
+        Route::get('/', [AdminController::class, 'index'])->name('admin');
+        Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
+        Route::post('/paket/{bundle}', [AdminController::class, 'bundle'])->name('admin.bundle');
+        Route::post('/paket/{bundle}/{field}', [AdminController::class, 'toggle'])->name('admin.toggle');
+        Route::post('/promo/{promo}', [AdminController::class, 'promo'])->name('admin.promo');
+        Route::post('/cs', [AdminController::class, 'agent'])->name('admin.agent');
+        Route::post('/cs/{agent}', [AdminController::class, 'agentToggle'])->name('admin.agent.toggle');
+    });
+});

@@ -1,0 +1,139 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Mcp\Servers\CatalogServer;
+use App\Mcp\Tools\AddRecentOrders;
+use App\Mcp\Tools\SetFeatured;
+use App\Mcp\Tools\SetMetrics;
+use App\Models\Bundle;
+use App\Models\CsAgent;
+use App\Models\Event;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ShopTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected bool $seed = true;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->travelTo('2026-12-14 10:00:00');
+    }
+
+    public function test_public_pages_render(): void
+    {
+        foreach (['/', '/paket', '/paket?butuh=flek', '/paket/spot-and-sun', '/paket/gold-lawan-flek', '/produk/cerabright', '/cara-pakai', '/promo', '/pilih', '/pesan/spot-and-sun', '/admin/login'] as $url) {
+            $this->get($url)->assertOk();
+        }
+        $this->get('/paket/tidak-ada')->assertNotFound()->assertSee('Lihat paket yang ada');
+    }
+
+    public function test_reglow_catalogue_renders(): void
+    {
+        config(['brand.key' => 'reglow']);
+        Bundle::query()->delete();
+        \App\Models\Product::query()->delete();
+        \App\Models\Promo::query()->delete();
+        $this->seed();
+
+        $this->get('/')->assertOk()->assertSee('Glow Pagi Malam')->assertDontSee('Spot &amp; Sun', false);
+        $this->get('/paket/glow-siang-hari')->assertOk()->assertSee('Rp253.200');
+        $this->get('/pilih')->assertNotFound();
+        $this->get('/cara-pakai')->assertNotFound();
+    }
+
+    public function test_campaign_price_lapses_after_its_end_date(): void
+    {
+        $this->get('/paket/gold-lawan-flek')->assertSee('Rp298.600')->assertSee('Rp343.000');
+        $this->travelTo('2026-12-21 00:30:00');
+        $this->get('/paket/gold-lawan-flek')->assertDontSee('Rp298.600')->assertSee('Rp343.000');
+        $this->get('/promo')->assertDontSee('Mega Sale Gold Serum')->assertSee('Tebus Seribu Liburan');
+    }
+
+    public function test_wa_click_goes_to_the_cs_who_sent_the_link_and_is_logged(): void
+    {
+        CsAgent::create(['code' => 'cs1', 'name' => 'Indah', 'wa_number' => '628222222222']);
+
+        $this->get('/?cs=cs1')->assertOk();
+        $location = $this->get('/wa?paket=spot-and-sun&catatan=Bandung')->assertRedirect()->headers->get('Location');
+
+        $this->assertStringStartsWith('https://wa.me/628222222222?text=', $location);
+        $this->assertStringContainsString('Spot & Sun (kode B4). Harga di web Rp263.000. Catatan: Bandung', rawurldecode($location));
+        $this->assertDatabaseHas('events', ['type' => 'wa_click', 'bundle_slug' => 'spot-and-sun', 'cs' => 'cs1']);
+        $this->assertSame(1, Event::where('type', 'visit')->count());
+    }
+
+    public function test_without_cs_link_the_main_number_is_used(): void
+    {
+        $this->assertStringStartsWith('https://wa.me/628111111111?', $this->get('/wa')->headers->get('Location'));
+    }
+
+    public function test_story_scroll_is_recorded(): void
+    {
+        $this->post('/t', ['bundle' => 'spot-and-sun', 'chapter' => 3])->assertNoContent();
+        $this->assertDatabaseHas('events', ['type' => 'chapter', 'chapter' => 3]);
+        $this->postJson('/t', ['bundle' => 'x', 'chapter' => 99])->assertUnprocessable();
+    }
+
+    public function test_no_purchase_notification_without_real_orders(): void
+    {
+        $this->get('/')->assertDontSee('class="notif"', false);
+
+        CatalogServer::tool(AddRecentOrders::class, ['rows' => [['honorific' => 'Bunda', 'city' => 'Bogor', 'bundle' => 'spot-and-sun', 'ordered_at' => '2026-12-14 09:00:00']]])->assertOk();
+        $this->get('/')->assertSee('class="notif"', false)->assertSee('Bogor');
+    }
+
+    public function test_pin_and_metrics_change_home_order(): void
+    {
+        $this->assertSame('spot-and-sun', Bundle::ranked()->first()->slug);
+
+        CatalogServer::tool(SetMetrics::class, ['rows' => [['slug' => 'gold-siang-cerah', 'units_30d' => 90, 'gmv_30d' => 20000000, 'repeat_rate' => 12.5]]])->assertOk();
+        $this->assertSame('gold-siang-cerah', Bundle::ranked()->first()->slug);
+
+        CatalogServer::tool(SetFeatured::class, ['slug' => 'gold-sampai-malam', 'pinned' => true])->assertOk();
+        $this->assertSame('gold-sampai-malam', Bundle::ranked()->first()->slug);
+    }
+
+    public function test_hidden_bundle_is_not_reachable(): void
+    {
+        Bundle::where('slug', 'spot-and-sun')->update(['published' => false]);
+
+        $this->get('/paket/spot-and-sun')->assertNotFound();
+        $this->get('/pesan/spot-and-sun')->assertNotFound();
+    }
+
+    public function test_admin_needs_login(): void
+    {
+        $this->get('/admin')->assertRedirect('/admin/login');
+        $bundle = Bundle::first();
+        $this->post("/admin/paket/{$bundle->id}/pinned")->assertRedirect('/admin/login');
+
+        $admin = User::factory()->create();
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('Link per CS');
+        $this->actingAs($admin)->post("/admin/paket/{$bundle->id}/pinned")->assertRedirect();
+        $this->assertTrue($bundle->fresh()->pinned);
+        $this->actingAs($admin)->post('/admin/cs', ['code' => 'cs2', 'name' => 'Agita', 'wa_number' => '628333333333'])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post('/admin/cs', ['code' => 'cs3', 'name' => 'X', 'wa_number' => '0812'])->assertSessionHasErrors('wa_number');
+    }
+
+    public function test_reseeding_keeps_admin_edits(): void
+    {
+        Bundle::where('slug', 'spot-and-sun')->update(['price' => 250000]);
+        $this->seed();
+        $this->assertSame(250000, Bundle::where('slug', 'spot-and-sun')->value('price'));
+    }
+
+    public function test_mcp_endpoint_needs_the_token(): void
+    {
+        $call = ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'];
+
+        $this->postJson('/mcp', $call)->assertUnauthorized();
+        $this->withToken('salah')->postJson('/mcp', $call)->assertUnauthorized();
+        $this->withToken(config('brand.mcp_token'))->postJson('/mcp', $call)->assertOk()->assertSee('get-click-stats');
+    }
+}
