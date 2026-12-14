@@ -27,7 +27,7 @@ Route::prefix('admin')->group(function () {
     Route::post('/login', [AdminController::class, 'login'])->middleware(['guest', 'throttle:5,1']);
     Route::middleware('auth')->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('admin');
-        Route::get('/{page}', [AdminController::class, 'index'])->whereIn('page', ['paket', 'promo', 'cs', 'tampilan'])->name('admin.page');
+        Route::get('/{page}', [AdminController::class, 'index'])->whereIn('page', ['analitik', 'paket', 'promo', 'cs', 'tampilan'])->name('admin.page');
         Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
         Route::post('/cek-kulit', [AdminController::class, 'skinCheck'])->name('admin.skin_check');
         Route::post('/home-paket', [AdminController::class, 'homeBundles'])->name('admin.home_bundles');

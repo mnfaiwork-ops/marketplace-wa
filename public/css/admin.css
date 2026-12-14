@@ -122,6 +122,18 @@ button{cursor:pointer}
 .story{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--border)}
 .story:first-of-type{padding-top:0;border-top:0}
 
+/* Analytics */
+.period{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--border);border-radius:12px;background:var(--surface);align-self:flex-start}
+.period a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:600;color:var(--text-2);text-decoration:none}
+.period a[aria-current]{background:var(--primary-subtle);color:var(--primary-text)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
+.facts div{display:flex;flex-direction:column;gap:2px}
+.facts dt{font-size:12px;color:var(--text-3)}
+.facts dd{margin:0;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.tbl-wrap{overflow-x:auto}
+.sub.inline{display:inline}
+.funnel.steps li{grid-template-columns:minmax(150px,1.2fr) 2fr 48px}
+
 /* Forms */
 .fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .span-2{grid-column:span 2}.span-4{grid-column:1/-1}
@@ -186,6 +198,9 @@ button{cursor:pointer}
   .span-2{grid-column:1/-1}
   .setting{flex-direction:column;align-items:flex-start}
   .funnel li{grid-template-columns:1fr 1fr 32px}
+  .funnel.steps li{grid-template-columns:1.3fr 1fr 40px}
+  .facts{grid-template-columns:minmax(0,1fr)}
+  .period a{min-height:44px}
 
   .bundles tr,.links tr{grid-template-columns:repeat(2,minmax(0,1fr))}
   .copy{min-width:0}

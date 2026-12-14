@@ -7,9 +7,32 @@
     set: v => { try { localStorage.setItem('seen', JSON.stringify(v)); } catch {} },
   };
 
+  // Anonymous page analytics. The server ties these to random cookie ids only.
+  const pv = document.body.dataset.pv;
+  const beacon = data => { if (pv && navigator.sendBeacon) navigator.sendBeacon('/t', new URLSearchParams({ pv, ...data })); };
+  const ui = a => beacon({ k: 'ui', a });
+  if (pv) {
+    let depth = 0, active = 0, since = document.hidden ? null : Date.now();
+    const measure = () => {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      const seen = h <= 0 ? 100 : Math.round(scrollY / h * 100);
+      depth = Math.max(depth, [100, 75, 50, 25, 0].find(b => seen >= b));
+    };
+    measure();
+    addEventListener('scroll', measure, { passive: true });
+    const flush = () => {
+      if (since !== null) { active += Date.now() - since; since = null; }
+      beacon({ k: 'end', depth, active: Math.round(active / 1000) });
+    };
+    document.addEventListener('visibilitychange', () => document.hidden ? flush() : (since = Date.now()));
+    addEventListener('pagehide', flush);
+  }
+
   const back = $('[data-back]');
   if (back && document.referrer.startsWith(location.origin) && history.length > 1) {
-    back.onclick = e => { e.preventDefault(); history.back(); };
+    back.onclick = e => { e.preventDefault(); ui('back'); history.back(); };
+  } else if (back) {
+    back.addEventListener('click', () => ui('back'));
   }
 
   const slides = $('.slides');
@@ -20,7 +43,11 @@
     const go = i => slides.scrollTo({ left: items[(i + items.length) % items.length].offsetLeft - items[0].offsetLeft });
     $('[data-prev]').onclick = () => go(index() - 1);
     $('[data-next]').onclick = () => go(index() + 1);
-    slides.onscroll = () => { count.textContent = `${index() + 1} dari ${items.length}`; };
+    let swiped = false;
+    slides.onscroll = () => {
+      count.textContent = `${index() + 1} dari ${items.length}`;
+      if (!swiped && index() > 0) { swiped = true; ui('slide'); }
+    };
   }
 
   $$('[data-zoom]').forEach(b => b.onclick = () => {
@@ -28,6 +55,7 @@
     $('img', d).src = b.dataset.zoom;
     $('img', d).alt = b.dataset.alt;
     d.showModal();
+    ui('zoom');
   });
 
   $$('[data-tabs]').forEach(group => {
@@ -35,6 +63,7 @@
     buttons.forEach(b => b.onclick = () => {
       buttons.forEach(x => x.setAttribute(x.hasAttribute('aria-selected') ? 'aria-selected' : 'aria-pressed', x === b));
       $$(`[data-panel^="${group.dataset.tabs}:"]`).forEach(p => p.hidden = p.dataset.panel !== `${group.dataset.tabs}:${b.dataset.tab}`);
+      ui('tab');
     });
   });
 
@@ -52,7 +81,7 @@
       const n = e.target.dataset.chapter;
       if (!e.isIntersecting || seen.has(n)) return;
       seen.add(n);
-      navigator.sendBeacon('/t', new URLSearchParams({ bundle: viewed, chapter: n }));
+      navigator.sendBeacon('/t', new URLSearchParams({ bundle: viewed, chapter: n, ...(pv ? { pv } : {}) }));
     }), { threshold: 0.5 });
     chapters.forEach(c => io.observe(c));
   }

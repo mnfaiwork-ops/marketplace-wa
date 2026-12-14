@@ -2,6 +2,7 @@
 @php
   $nav = [
     ['admin', null, 'Ringkasan', 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z'],
+    ['admin.page', 'analitik', 'Analitik', 'M3 3v18h18M7 15l4-4 3 3 6-6'],
     ['admin.page', 'paket', 'Paket', 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8'],
     ['admin.page', 'promo', 'Promo', 'M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01'],
     ['admin.page', 'cs', 'Link per CS', 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'],
@@ -23,7 +24,7 @@
     <nav class="side" aria-label="Menu admin">
       <p class="side-label">Laporan</p>
       @foreach($nav as $i => [$route, $arg, $label, $icon])
-        @if($i === 1)<p class="side-label">Kelola</p>@endif
+        @if($i === 2)<p class="side-label">Kelola</p>@endif
         <a href="{{ route($route, $arg) }}" @if($current[2] === $label) aria-current="page" @endif>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $icon }}"/></svg><span>{{ $label }}</span>
         </a>

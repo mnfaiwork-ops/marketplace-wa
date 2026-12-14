@@ -2,11 +2,12 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\Event;
+use App\Services\Track;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
-/** Remembers ?cs= / ?src= for the session and counts one visit per session. */
+/** Remembers ?cs= / ?src= for the session and logs each page view inside the visit. */
 class TrackSource
 {
     public function handle(Request $request, Closure $next)
@@ -18,18 +19,23 @@ class TrackSource
             }
         }
 
+        $view = null;
+        if ($request->isMethod('GET')) {
+            $slug = $request->route('slug');
+            $view = Track::log($request, 'page', [
+                'page' => $request->route()?->getName(),
+                'detail' => is_string($slug) ? Str::limit($slug, 80, '') : null,
+                'bundle_slug' => $request->routeIs('bundle', 'order') ? $slug : null,
+            ]);
+            $request->attributes->set('pv', $view?->id);
+        }
+
         $response = $next($request);
 
-        if ($request->isMethod('GET') && $response->getStatusCode() === 200 && ! $request->session()->has('visited') && ! $this->isBot($request)) {
-            $request->session()->put('visited', true);
-            Event::create(['type' => 'visit', 'cs' => session('cs'), 'src' => session('src')]);
+        if ($view && $response->getStatusCode() !== 200) {
+            $view->delete();
         }
 
         return $response;
-    }
-
-    private function isBot(Request $request): bool
-    {
-        return (bool) preg_match('/bot|crawl|spider|preview|facebookexternalhit|whatsapp\//i', (string) $request->userAgent());
     }
 }

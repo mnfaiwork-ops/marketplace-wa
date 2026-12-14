@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\RecentOrder;
 use App\Models\SkinCheck;
 use App\Services\SkinQuiz;
+use App\Services\Track;
 use App\Services\Wa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
@@ -111,10 +112,10 @@ class SiteController extends Controller
         return view('skin', ['bundles' => Bundle::ranked()->keyBy('slug')]);
     }
 
-    public function skinCheck()
+    public function skinCheck(Request $request)
     {
         abort_unless(Setting::flag('skin_check'), 404);
-        Event::create(['type' => 'skin_view', 'cs' => session('cs'), 'src' => session('src')]);
+        Track::log($request, 'skin_view');
 
         return view('cek-kulit', ['questions' => SkinQuiz::QUESTIONS]);
     }
@@ -181,22 +182,69 @@ class SiteController extends Controller
             SkinCheck::whereKey($input['cek'])->update(['clicked_wa' => true]);
         }
 
-        Event::create(['type' => 'wa_click', 'bundle_slug' => $bundle?->slug, 'cs' => session('cs'), 'src' => session('src')]);
+        $this->logGoal($request, $bundle?->slug);
 
         return redirect()->away(Wa::url($message));
     }
 
-    /** Story scroll depth, sent by the browser. */
+    /**
+     * Beacons from the browser: story chapter seen, page end (scroll depth and active
+     * seconds), or a small interaction. Only rows of the caller's own visit are touched.
+     */
     public function track(Request $request)
     {
         $data = $request->validate([
-            'bundle' => 'required|string|exists:bundles,slug',
-            'chapter' => 'required|integer|min:1|max:12',
+            'k' => 'nullable|in:chapter,end,ui',
+            'pv' => 'nullable|integer',
+            'bundle' => 'required_without:k|string|exists:bundles,slug',
+            'chapter' => 'required_without:k|integer|min:1|max:12',
+            'depth' => 'nullable|integer|in:0,25,50,75,100',
+            'active' => 'nullable|integer|min:0|max:86400',
+            'a' => 'nullable|in:slide,zoom,back,tab',
         ]);
+        // Beacons only count inside a visit that a page view opened.
+        [, $visit] = Track::skip($request) ? [null, null] : Track::ids($request, start: false);
+        if (! $visit) {
+            return response()->noContent();
+        }
 
-        Event::create(['type' => 'chapter', 'bundle_slug' => $data['bundle'], 'chapter' => $data['chapter'], 'cs' => session('cs'), 'src' => session('src')]);
+        $view = isset($data['pv']) ? Event::whereKey($data['pv'])->where('visit_id', $visit)->where('type', 'page')->first() : null;
+
+        match ($data['k'] ?? 'chapter') {
+            'chapter' => Track::log($request, 'chapter', ['bundle_slug' => $data['bundle'], 'chapter' => $data['chapter'], 'page' => $view?->page]),
+            'end' => $view?->update([
+                'depth' => max($view->depth ?? 0, $data['depth'] ?? 0),
+                'active_s' => min(1800, max($view->active_s ?? 0, $data['active'] ?? 0)),
+            ]),
+            'ui' => isset($data['a']) ? Track::log($request, 'ui', ['detail' => $data['a'], 'page' => $view?->page, 'bundle_slug' => $view?->bundle_slug]) : null,
+        };
 
         return response()->noContent();
+    }
+
+    /** The goal event: where the click came from and how long the visit took to get there. */
+    private function logGoal(Request $request, ?string $bundle): void
+    {
+        if (Track::skip($request)) {
+            return;
+        }
+        [, $visit] = Track::ids($request);
+        $events = Event::where('visit_id', $visit)->orderBy('id')->get(['id', 'type', 'page', 'detail', 'bundle_slug', 'created_at']);
+        $views = $events->where('type', 'page');
+        $from = $views->last();
+        $start = $events->firstWhere('type', 'visit')?->created_at ?? $events->first()?->created_at;
+
+        Track::log($request, 'wa_click', [
+            'bundle_slug' => $bundle,
+            'page' => $from?->page,
+            'detail' => $from?->detail,
+            'meta' => [
+                'secs' => $start ? (int) now()->diffInSeconds($start, true) : 0,
+                'pages' => $views->count(),
+                'bundles' => $views->where('page', 'bundle')->pluck('detail')->unique()->count(),
+                'nth' => $events->where('type', 'wa_click')->count() + 1,
+            ],
+        ]);
     }
 
     private function message(Bundle $bundle): string

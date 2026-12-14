@@ -9,4 +9,6 @@ class Event extends Model
     public $timestamps = false;
 
     protected $guarded = [];
+
+    protected $casts = ['meta' => 'array', 'created_at' => 'datetime'];
 }
