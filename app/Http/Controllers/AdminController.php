@@ -39,9 +39,10 @@ class AdminController extends Controller
         return redirect()->route('login');
     }
 
-    public function index()
+    public function index(string $page = 'ringkasan')
     {
-        return view('admin.dashboard', [
+        return view('admin.'.$page, [
+            'page' => $page,
             'bundles' => Bundle::ranked()->concat(Bundle::where('published', false)->get()),
             'promos' => Promo::orderBy('position')->get(),
             'agents' => CsAgent::orderBy('code')->get(),
