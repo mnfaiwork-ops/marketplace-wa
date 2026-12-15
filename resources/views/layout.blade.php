@@ -1,4 +1,5 @@
 <!doctype html>
+@php $cat = config('brand.chat_url') && \App\Models\Setting::flag('chat_cat') && ! View::hasSection('bare'); @endphp
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -12,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@400;600;700&family=Manrope:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}">
 </head>
-<body class="{{ config('brand.key') }}" @hasSection('viewed') data-bundle="@yield('viewed')" @endif @if(request()->attributes->get('pv')) data-pv="{{ request()->attributes->get('pv') }}" @endif>
+<body class="{{ config('brand.key') }} {{ $cat ? 'has-cat' : '' }}" @hasSection('viewed') data-bundle="@yield('viewed')" @endif @if(request()->attributes->get('pv')) data-pv="{{ request()->attributes->get('pv') }}" @endif>
 <div class="page wide">
   @unless(View::hasSection('bare'))
   <header class="top">
@@ -30,6 +31,7 @@
   <div class="sticky {{ View::hasSection('bare') ? 'bare-cookie' : '' }}">
     <p class="cookie" hidden>Kami pakai cookie untuk menghitung kunjungan. Tidak ada nama atau nomor HP yang disimpan. <button type="button">Oke</button></p>
     @unless(View::hasSection('bare'))
+      @if($cat)@include('partials.chat-cat')@endif
       @hasSection('sticky')
         @yield('sticky')
       @else

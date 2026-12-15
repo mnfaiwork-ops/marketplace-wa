@@ -220,3 +220,15 @@ body.reglow{background:linear-gradient(180deg,#fdf0cf 0,#fffaf0 320px) no-repeat
 /* product photo gallery: native swipe, no script */
 .gallery{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:6px}
 .gallery img{flex:0 0 86%;width:86%;aspect-ratio:4/5;object-fit:contain;scroll-snap-align:start;border-radius:var(--r-card)}
+
+/* Tombol Chat Prioritas menempel di atas bar bawah, jadi ikut tinggi bar (cookie, harga). */
+.catchat{position:absolute;left:12px;bottom:calc(100% + 12px);display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 18px 6px 8px;border-radius:999px;background:#9c4924;color:#fff;text-decoration:none;box-shadow:0 8px 20px rgba(20,38,27,.28)}
+.catchat>span:first-child{width:44px;height:44px;border-radius:50%;background:#f4f0e6;display:flex;align-items:center;justify-content:center}
+.catchat b{display:block;font-size:14px;line-height:1.2}
+.sticky .catchat small{color:inherit;font-size:11px;line-height:1.2;opacity:.92}
+.reglow .catchat{background:linear-gradient(180deg,#fde27a,#f6bf2a);color:#432a1d;border:1px solid #d99a12}
+.has-cat .notif{bottom:164px}
+/* Kucing bergoyang tiga kali setelah halaman terbuka supaya terlihat, lalu diam. Pengunjung yang mengurangi gerakan tidak mendapat animasi. */
+@keyframes catnudge{0%,100%{transform:translateY(0) rotate(0)}15%{transform:translateY(-8px) rotate(-3deg)}30%{transform:translateY(0) rotate(2deg)}45%{transform:translateY(-4px) rotate(-1.5deg)}60%{transform:translateY(0) rotate(0)}}
+@media (prefers-reduced-motion:no-preference){.catchat{animation:catnudge 1.6s ease-in-out 2s 3}.catchat:hover,.catchat:focus-visible{animation:none}}
+.has-cat main{padding-bottom:72px}
