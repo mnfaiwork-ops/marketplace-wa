@@ -36,6 +36,32 @@ class ShopTest extends TestCase
         $this->get('/paket/tidak-ada')->assertNotFound()->assertSee('Lihat paket yang ada');
     }
 
+    public function test_chat_cat_shows_only_when_the_chat_url_is_set(): void
+    {
+        $this->get('/')->assertDontSee('class="catchat"', false);
+
+        config(['brand.chat_url' => 'https://prioritas.amura.id']);
+        $this->get('/')->assertSee('class="catchat" href="https://prioritas.amura.id"', false);
+    }
+
+    public function test_admin_can_hide_and_show_the_chat_cat(): void
+    {
+        config(['brand.chat_url' => 'https://prioritas.amura.id']);
+        $admin = User::factory()->create();
+
+        $this->actingAs($admin)->get('/admin/tampilan')->assertOk()->assertSee('Tombol kucing Chat Prioritas');
+        $this->get('/')->assertSee('class="catchat"', false)->assertSee('has-cat', false);
+
+        $this->actingAs($admin)->post('/admin/chat-kucing')->assertRedirect();
+        $this->get('/')->assertDontSee('class="catchat"', false)->assertDontSee('has-cat', false);
+
+        $this->actingAs($admin)->post('/admin/chat-kucing')->assertRedirect();
+        $this->get('/')->assertSee('class="catchat"', false);
+
+        config(['brand.chat_url' => '']);
+        $this->actingAs($admin)->get('/admin/tampilan')->assertDontSee('Tombol kucing Chat Prioritas');
+    }
+
     public function test_home_bundles_hidden_until_admin_shows_them(): void
     {
         $this->get('/')->assertOk()->assertDontSee('id="paket"', false)->assertSee('Semua paket');

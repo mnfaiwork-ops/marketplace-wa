@@ -54,6 +54,7 @@ class AdminController extends Controller
             'showBundles' => Setting::flag('home_bundles'),
             'showSkinCheck' => Setting::flag('skin_check'),
             'showGuide' => Setting::flag('home_guide'),
+            'showCat' => Setting::flag('chat_cat'),
             'skin' => Stats::skinCheck(7),
             'tokens' => $page === 'api' ? ApiToken::latest()->get() : collect(),
         ]);
@@ -65,6 +66,14 @@ class AdminController extends Controller
         Setting::setFlag('home_bundles', $on);
 
         return back()->with('ok', $on ? 'Paket bulan ini sekarang tampil di Home.' : 'Paket bulan ini disembunyikan dari Home.');
+    }
+
+    public function chatCat()
+    {
+        $on = ! Setting::flag('chat_cat');
+        Setting::setFlag('chat_cat', $on);
+
+        return back()->with('ok', $on ? 'Tombol kucing Chat Prioritas sekarang tampil.' : 'Tombol kucing Chat Prioritas disembunyikan.');
     }
 
     public function homeGuide()

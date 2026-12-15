@@ -34,6 +34,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/panduan/{bundle}', [AdminController::class, 'guideEdit'])->name('admin.guide');
         Route::post('/panduan/{bundle}', [AdminController::class, 'guideSave'])->name('admin.guide.save');
         Route::post('/panduan/{bundle}/tampil', [AdminController::class, 'guideToggle'])->name('admin.guide.toggle');
+        Route::post('/chat-kucing', [AdminController::class, 'chatCat'])->name('admin.chat_cat');
         Route::post('/home-panduan', [AdminController::class, 'homeGuide'])->name('admin.home_guide');
         Route::post('/home-paket', [AdminController::class, 'homeBundles'])->name('admin.home_bundles');
         Route::post('/paket/{bundle}', [AdminController::class, 'bundle'])->name('admin.bundle');
