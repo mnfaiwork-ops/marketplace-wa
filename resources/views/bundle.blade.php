@@ -8,7 +8,7 @@
   <nav class="chips" aria-label="Pilih paket">
     @foreach(collect([$bundle])->concat($others)->sortBy('position') as $o)<a class="btn" href="{{ route('bundle', $o->slug) }}" aria-current="{{ $o->slug === $bundle->slug ? 'true' : 'false' }}">{{ $o->name }}</a>@endforeach
   </nav>
-  <section class="block"><img src="{{ brand_img('model-paket.jpg') }}" alt="Model Reglow berkerudung kuning" style="max-height:320px;width:100%;object-fit:cover;object-position:top;border-radius:var(--r-card)"></section>
+  <section class="block"><img src="{{ brand_img('model-paket.webp') }}" alt="Model Reglow berkerudung kuning" style="max-height:320px;width:100%;object-fit:cover;object-position:top;border-radius:var(--r-card)"></section>
 @endif
 <section class="block">
   <h1>{{ $bundle->name }}</h1>
@@ -24,7 +24,7 @@
   @else
     <p>{{ $bundle->contents }}</p>
   @endif
-  @if($bundle->routine)<a href="{{ route('routine', ['paket' => $bundle->slug]) }}">Lihat urutan pakai pagi dan malam</a>@endif
+  @if($bundle->hasLiveGuide())<a href="{{ route('guide', $bundle->slug) }}">Lihat urutan pakai</a>@endif
   @if($bundle->draft)<p class="draft" style="margin:0">Draft: nama dan isi paket masih menunggu QC.</p>@endif
   @unless($bundle->available)<p><b>{{ $bundle->name }} sedang tidak tersedia.</b> Tanya CS kapan ada lagi.</p>@endunless
 </section>

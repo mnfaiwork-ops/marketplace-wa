@@ -4,6 +4,7 @@
     ['admin', null, 'Ringkasan', 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z'],
     ['admin.page', 'analitik', 'Analitik', 'M3 3v18h18M7 15l4-4 3 3 6-6'],
     ['admin.page', 'paket', 'Paket', 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8'],
+    ['admin.page', 'panduan', 'Panduan', 'M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM8 7h6M8 11h6'],
     ['admin.page', 'promo', 'Promo', 'M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01'],
     ['admin.page', 'cs', 'Link per CS', 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'],
     ['admin.page', 'tampilan', 'Tampilan web', 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],

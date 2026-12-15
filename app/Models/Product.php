@@ -10,5 +10,10 @@ class Product extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['ingredients' => 'array'];
+    protected $casts = ['ingredients' => 'array', 'gallery' => 'array', 'published' => 'boolean'];
+
+    public function scopePublished($query)
+    {
+        return $query->where('published', true);
+    }
 }

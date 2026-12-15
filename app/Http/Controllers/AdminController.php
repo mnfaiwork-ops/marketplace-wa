@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\ApiToken;
 use App\Models\Bundle;
 use App\Models\CsAgent;
+use App\Models\Product;
 use App\Models\Promo;
 use App\Models\Setting;
 use App\Services\Stats;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
@@ -51,6 +53,7 @@ class AdminController extends Controller
             'stats' => Stats::summary(7),
             'showBundles' => Setting::flag('home_bundles'),
             'showSkinCheck' => Setting::flag('skin_check'),
+            'showGuide' => Setting::flag('home_guide'),
             'skin' => Stats::skinCheck(7),
             'tokens' => $page === 'api' ? ApiToken::latest()->get() : collect(),
         ]);
@@ -62,6 +65,67 @@ class AdminController extends Controller
         Setting::setFlag('home_bundles', $on);
 
         return back()->with('ok', $on ? 'Paket bulan ini sekarang tampil di Home.' : 'Paket bulan ini disembunyikan dari Home.');
+    }
+
+    public function homeGuide()
+    {
+        $on = ! Setting::flag('home_guide');
+        Setting::setFlag('home_guide', $on);
+
+        return back()->with('ok', $on ? 'Bundle Knowledge sekarang tampil di Home.' : 'Bundle Knowledge disembunyikan dari Home.');
+    }
+
+    public function guideEdit(Bundle $bundle)
+    {
+        return view('admin.panduan-edit', [
+            'page' => 'panduan',
+            'bundle' => $bundle->load('guideSteps', 'guideTips'),
+            'products' => Product::orderBy('position')->get(),
+        ]);
+    }
+
+    public function guideSave(Request $request, Bundle $bundle)
+    {
+        $data = $request->validate([
+            'steps' => 'nullable|array|max:30',
+            'steps.*.time_of_day' => ['required', Rule::in(Bundle::TIMES)],
+            'steps.*.title' => 'nullable|string|max:120',
+            'steps.*.how' => 'nullable|string|max:500',
+            'steps.*.product_slug' => 'nullable|exists:products,slug',
+            'steps.*.image' => ['nullable', 'regex:/^[a-z0-9-]+\.(webp|jpg|png)$/'],
+            'tips' => 'nullable|array|max:10',
+            'tips.*.title' => 'nullable|string|max:120',
+            'tips.*.body' => 'nullable|string|max:500',
+            'guide_live' => 'nullable|boolean',
+            'guide_on_home' => 'nullable|boolean',
+        ]);
+
+        $steps = collect($data['steps'] ?? [])->filter(fn ($s) => filled($s['title'] ?? null))->values();
+        $tips = collect($data['tips'] ?? [])->filter(fn ($t) => filled($t['title'] ?? null) && filled($t['body'] ?? null))->values();
+
+        DB::transaction(function () use ($bundle, $steps, $tips, $request) {
+            $bundle->update(collect(['guide_live', 'guide_on_home'])->filter(fn ($k) => $request->has($k))->mapWithKeys(fn ($k) => [$k => $request->boolean($k)])->all());
+            $bundle->guideSteps()->delete();
+            $bundle->guideTips()->delete();
+            $bundle->guideSteps()->createMany($steps->map(fn ($s, $i) => [
+                'time_of_day' => $s['time_of_day'],
+                'position' => $i + 1,
+                'title' => $s['title'],
+                'how' => $s['how'] ?? '',
+                'product_slug' => $s['product_slug'] ?? null,
+                'image' => ($s['product_slug'] ?? null) ? null : ($s['image'] ?? null),
+            ])->all());
+            $bundle->guideTips()->createMany($tips->map(fn ($t, $i) => ['title' => $t['title'], 'body' => $t['body'], 'position' => $i + 1])->all());
+        });
+
+        return redirect()->route('admin.guide', $bundle)->with('ok', "Panduan {$bundle->name} disimpan.");
+    }
+
+    public function guideToggle(Bundle $bundle)
+    {
+        $bundle->update(['guide_live' => ! $bundle->guide_live]);
+
+        return back()->with('ok', $bundle->guide_live ? "Panduan {$bundle->name} tampil." : "Panduan {$bundle->name} disembunyikan.");
     }
 
     public function skinCheck()

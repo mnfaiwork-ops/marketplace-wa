@@ -59,6 +59,7 @@ class Stats
         'promos' => 'Daftar promo',
         'promo' => 'Detail promo',
         'routine' => 'Cara pakai',
+        'guide' => 'Cara pakai',
         'skin' => 'Pilih kebutuhan',
         'skin_check' => 'Cek kulit',
         'skin_check.result' => 'Hasil cek kulit',
@@ -66,7 +67,7 @@ class Stats
 
     private const STAGE_SQL = "case when type = 'wa_click' then 5 when page = 'order' then 4
         when page in ('bundle', 'product') or type = 'chapter' then 3
-        when page in ('bundles', 'promos', 'promo', 'skin', 'skin_check', 'skin_check.result', 'routine') then 2 else 1 end";
+        when page in ('bundles', 'promos', 'promo', 'skin', 'skin_check', 'skin_check.result', 'routine', 'guide') then 2 else 1 end";
 
     /** Device, visit, drop-off and goal numbers for the Analitik page. */
     public static function analytics(int $days = 7): array

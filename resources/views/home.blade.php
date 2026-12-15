@@ -7,8 +7,9 @@
     <div class="slide">
       @if($p->key_visual)<button type="button" data-zoom="{{ brand_img($p->poster) }}" data-alt="{{ $p->poster_alt }}" aria-label="Lihat visual {{ $p->title }}"><img src="{{ brand_img($p->key_visual) }}" alt=""></button>@endif
       <div>
+        <span class="tag">{{ $p->countdown() }}</span>
         <h3>{{ $p->title }}</h3>
-        <span class="tag">{{ $p->when_label }}</span>
+        @if($p->savedAmount())<span class="save">Hemat {{ rupiah($p->savedAmount()) }}</span>@endif
         <span class="small muted" style="margin-top:auto">{{ $p->price_prefix }} @if($p->was_price)<s>{{ rupiah($p->was_price) }}</s>@endif</span>
         @if($p->price)<b>{{ rupiah($p->price) }}</b>@endif
         <a class="btn solid" href="{{ route('promo', $p->slug) }}">Lihat promo</a>
@@ -66,6 +67,26 @@
       @else
         @include('partials.bundle-card')
       @endif
+    @endforeach
+  </div>
+</section>
+@endif
+
+@if($showGuide && $guided->isNotEmpty())
+<section class="block" id="bundle-knowledge">
+  <div>
+    <h2>Bundle Knowledge</h2>
+    <p class="small muted">Urutan pakai tiap bundle, dari pagi sampai malam.</p>
+  </div>
+  <div class="list">
+    @foreach($guided as $g)
+      @php($photos = $g->guideSteps->pluck('product_slug')->filter()->unique()->map(fn ($s) => $guideProducts[$s] ?? null)->filter(fn ($p) => $p?->image)->take(3))
+      <a class="card guide-card" href="{{ route('guide', $g->slug) }}">
+        @if($photos->isNotEmpty())<span class="guide-photos">@foreach($photos as $p)<img src="{{ brand_img($p->image) }}" alt="{{ $p->name }}" width="56" height="56" loading="lazy">@endforeach</span>@endif
+        <h3>{{ $g->name }}</h3>
+        <span class="small muted">{{ $g->guideSteps->count() }} langkah · {{ $g->guideSteps->pluck('time_of_day')->unique()->map(fn ($t) => ucfirst($t))->implode(', ') }}</span>
+        <b class="small" style="text-decoration:underline">Lihat cara pakainya</b>
+      </a>
     @endforeach
   </div>
 </section>

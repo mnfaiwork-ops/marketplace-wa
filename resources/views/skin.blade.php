@@ -4,10 +4,10 @@
 @section('up', route('home'))
 @php
 $types = [
-  'kering' => ['Kering', 'kulit-kering.jpg', 'Sering terasa ketarik setelah cuci muka, kadang mengelupas.', 'gold-sampai-malam', 'Oleskan krim selagi wajah masih sedikit lembap.'],
-  'berminyak' => ['Berminyak', 'kulit-berminyak.jpg', 'Wajah sudah mengilap sebelum siang.', 'spot-and-sun', 'Pakai tipis, tunggu meresap sebelum lapisan berikutnya.'],
-  'kombinasi' => ['Kombinasi', 'kulit-kombinasi.jpg', 'Dahi dan hidung berminyak, pipi cenderung kering.', 'gold-siang-cerah', 'Di pipi boleh sedikit lebih banyak daripada di dahi.'],
-  'sensitif' => ['Sensitif', 'model-story-6.jpg', 'Gampang merah atau perih kalau ganti produk.', null, 'Coba sedikit di belakang telinga selama 24 jam sebelum dipakai ke wajah.'],
+  'kering' => ['Kering', 'kulit-kering.webp', 'Sering terasa ketarik setelah cuci muka, kadang mengelupas.', 'gold-sampai-malam', 'Oleskan krim selagi wajah masih sedikit lembap.'],
+  'berminyak' => ['Berminyak', 'kulit-berminyak.webp', 'Wajah sudah mengilap sebelum siang.', 'spot-and-sun', 'Pakai tipis, tunggu meresap sebelum lapisan berikutnya.'],
+  'kombinasi' => ['Kombinasi', 'kulit-kombinasi.webp', 'Dahi dan hidung berminyak, pipi cenderung kering.', 'gold-siang-cerah', 'Di pipi boleh sedikit lebih banyak daripada di dahi.'],
+  'sensitif' => ['Sensitif', 'model-story-6.webp', 'Gampang merah atau perih kalau ganti produk.', null, 'Coba sedikit di belakang telinga selama 24 jam sebelum dipakai ke wajah.'],
 ];
 @endphp
 @section('content')
