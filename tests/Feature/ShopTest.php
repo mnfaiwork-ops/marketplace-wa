@@ -30,7 +30,7 @@ class ShopTest extends TestCase
 
     public function test_public_pages_render(): void
     {
-        foreach (['/', '/paket', '/paket?butuh=flek', '/paket/spot-and-sun', '/paket/gold-lawan-flek', '/produk/cerabright', '/cara-pakai', '/promo', '/pilih', '/pesan/spot-and-sun', '/admin/login'] as $url) {
+        foreach (['/', '/paket', '/paket?butuh=flek', '/paket/spot-and-sun', '/paket/gold-lawan-flek', '/produk/cerabright', '/cara-pakai/spot-and-sun', '/promo', '/pilih', '/pesan/spot-and-sun', '/admin/login'] as $url) {
             $this->get($url)->assertOk();
         }
         $this->get('/paket/tidak-ada')->assertNotFound()->assertSee('Lihat paket yang ada');

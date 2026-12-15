@@ -3,19 +3,38 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 
 class Bundle extends Model
 {
     public $timestamps = false;
 
+    public const TIMES = ['pagi', 'siang', 'malam'];
+
     protected $guarded = [];
 
     protected $casts = [
         'needs' => 'array', 'product_slugs' => 'array', 'items' => 'array', 'routine' => 'array', 'story' => 'array',
         'price_ends_on' => 'date', 'metrics_at' => 'datetime',
-        'published' => 'boolean', 'draft' => 'boolean', 'available' => 'boolean', 'pinned' => 'boolean',
+        'published' => 'boolean', 'guide_live' => 'boolean', 'guide_on_home' => 'boolean', 'draft' => 'boolean', 'available' => 'boolean', 'pinned' => 'boolean',
     ];
+
+    public function guideSteps(): HasMany
+    {
+        return $this->hasMany(GuideStep::class)->orderBy('position')->orderBy('id');
+    }
+
+    public function guideTips(): HasMany
+    {
+        return $this->hasMany(GuideTip::class)->orderBy('position')->orderBy('id');
+    }
+
+    /** A guide is public when it is switched on and has at least one step. */
+    public function hasLiveGuide(): bool
+    {
+        return $this->guide_live && $this->guideSteps->isNotEmpty();
+    }
 
     /**
      * Published bundles: pinned first, then by FT score, then by manual position.

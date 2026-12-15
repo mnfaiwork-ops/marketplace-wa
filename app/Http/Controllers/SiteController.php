@@ -30,14 +30,17 @@ class SiteController extends Controller
 
     public function home()
     {
-        $bundles = Bundle::ranked();
+        $bundles = Bundle::ranked()->load('guideSteps');
 
         return view('home', [
             'bundles' => $bundles,
-            'products' => Product::orderBy('position')->get(),
+            'products' => Product::published()->orderBy('position')->get(),
             'promos' => Promo::visible()->get(),
             'hasMetrics' => $bundles->contains(fn ($b) => $b->units_30d !== null),
-            'hasRoutine' => $bundles->contains(fn ($b) => (bool) $b->routine),
+            'hasRoutine' => $bundles->contains(fn ($b) => $b->hasLiveGuide()),
+            'showGuide' => Setting::flag('home_guide'),
+            'guided' => $bundles->filter(fn ($b) => $b->hasLiveGuide() && $b->guide_on_home)->values(),
+            'guideProducts' => Product::all()->keyBy('slug'),
             'showBundles' => Setting::flag('home_bundles'),
             'showSkinCheck' => Setting::flag('skin_check'),
         ]);
@@ -68,7 +71,7 @@ class SiteController extends Controller
 
     public function product(string $slug)
     {
-        $product = Product::where('slug', $slug)->firstOrFail();
+        $product = Product::published()->where('slug', $slug)->firstOrFail();
 
         return view('product', [
             'product' => $product,
@@ -76,15 +79,40 @@ class SiteController extends Controller
         ]);
     }
 
+    /** Old entry point: /cara-pakai and /cara-pakai?paket=slug go to the per-bundle guide. */
     public function routine(Request $request)
     {
-        $bundles = Bundle::ranked()->filter(fn ($b) => (bool) $b->routine)->values();
+        $bundles = $this->guided();
         abort_if($bundles->isEmpty(), 404);
+        $bundle = $bundles->firstWhere('slug', $request->query('paket')) ?? $bundles->first();
 
-        return view('routine', [
+        return redirect()->route('guide', $bundle->slug);
+    }
+
+    public function guide(string $slug)
+    {
+        $bundles = $this->guided();
+        $bundle = $bundles->firstWhere('slug', $slug);
+        abort_unless($bundle, 404);
+
+        $steps = $bundle->guideSteps->groupBy('time_of_day');
+        $times = collect(Bundle::TIMES)->filter(fn ($t) => $steps->has($t))->values();
+        $hour = (int) now()->format('G');
+        $nowTime = $hour < 11 ? 'pagi' : ($hour < 17 ? 'siang' : 'malam');
+
+        return view('guide', [
             'bundles' => $bundles,
-            'bundle' => $bundles->firstWhere('slug', $request->query('paket')) ?? $bundles->first(),
+            'bundle' => $bundle,
+            'steps' => $steps,
+            'times' => $times,
+            'current' => $times->contains($nowTime) ? $nowTime : $times->first(),
+            'products' => Product::whereIn('slug', $bundle->guideSteps->pluck('product_slug')->filter()->unique())->get()->keyBy('slug'),
         ]);
+    }
+
+    private function guided()
+    {
+        return Bundle::ranked()->load('guideSteps', 'guideTips')->filter(fn ($b) => $b->hasLiveGuide())->values();
     }
 
     public function promos()
@@ -101,7 +129,8 @@ class SiteController extends Controller
 
         return view('promo', [
             'promo' => $promo,
-            'bundles' => Bundle::ranked()->where('promo_slug', $slug),
+            'bundles' => Bundle::ranked()->where('promo_slug', $slug)->values(),
+            'products' => Product::all()->keyBy('slug'),
         ]);
     }
 
@@ -126,13 +155,15 @@ class SiteController extends Controller
         $answers = $request->validate(SkinQuiz::rules(), ['required' => 'Jawab ketiga pertanyaan dulu, ya.']);
         $bundle = SkinQuiz::bundle($answers, Bundle::ranked());
         $check = SkinCheck::create($answers + ['bundle_slug' => $bundle?->slug, 'cs' => session('cs'), 'src' => session('src')]);
+        $request->session()->push('skin_checks', $check->id);
 
         return redirect()->route('skin_check.result', $check);
     }
 
-    public function skinCheckResult(SkinCheck $check)
+    public function skinCheckResult(Request $request, SkinCheck $check)
     {
         abort_unless(Setting::flag('skin_check'), 404);
+        abort_unless(in_array($check->id, $request->session()->get('skin_checks', []), true), 404);
         $answers = $check->only(['concern', 'skin', 'time']);
         $bundle = $check->bundle_slug ? Bundle::where('slug', $check->bundle_slug)->where('published', true)->first() : null;
 
@@ -178,7 +209,8 @@ class SiteController extends Controller
             $message .= ' Catatan: '.$input['catatan'];
         }
 
-        if (isset($input['cek'])) {
+        if (isset($input['cek']) && ! Track::skip($request)
+            && in_array((int) $input['cek'], $request->session()->get('skin_checks', []), true)) {
             SkinCheck::whereKey($input['cek'])->update(['clicked_wa' => true]);
         }
 
