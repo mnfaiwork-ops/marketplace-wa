@@ -8,6 +8,9 @@ class ImageStore
     /** @return string|null error message, or null when the file was saved */
     public static function saveWebp(string $base64, string $file, int $maxSide = 900): ?string
     {
+        if (! preg_match('/^[a-z0-9-]+\.webp$/', $file)) {
+            return 'Nama file gambar tidak valid.';
+        }
         $raw = base64_decode(preg_replace('#^data:image/\w+;base64,#', '', $base64), true);
         if ($raw === false || strlen($raw) > 3 * 1024 * 1024) {
             return 'Gambar bukan base64 yang valid atau lebih dari 3 MB.';

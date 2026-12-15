@@ -37,7 +37,7 @@
             <td data-label="Berlaku sampai">{{ $t->expires_at?->translatedFormat('j M Y') ?? 'Tanpa batas' }}</td>
             <td data-label="Status">
               @if($st === 'active')
-                <form method="post" action="{{ route('admin.token.revoke', $t) }}" onsubmit="return confirm('Cabut token {{ e($t->name) }}? Aplikasi yang memakainya langsung ditolak.')">@csrf
+                <form method="post" action="{{ route('admin.token.revoke', $t) }}" data-confirm="Cabut token {{ $t->name }}? Aplikasi yang memakainya langsung ditolak.">@csrf
                   <button class="btn ghost danger">Cabut</button>
                 </form>
               @else

@@ -12,7 +12,11 @@
 <body class="{{ config('brand.key') }}">@yield('body')
 <script>
 // Every admin action is a full-page POST that redirects back; keep the scroll position so the row just edited stays in view.
-addEventListener('submit', () => sessionStorage.setItem('adminY', scrollY));
+addEventListener('submit', e => {
+  const msg = e.target?.dataset?.confirm;
+  if (msg && !confirm(msg)) { e.preventDefault(); return; }
+  sessionStorage.setItem('adminY', scrollY);
+});
 const y = sessionStorage.getItem('adminY');
 if (y !== null) { sessionStorage.removeItem('adminY'); scrollTo(0, +y); }
 document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {

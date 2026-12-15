@@ -26,7 +26,7 @@ Route::post('/t', [SiteController::class, 'track'])->middleware('throttle:60,1,b
 Route::prefix('admin')->group(function () {
     Route::get('/login', [AdminController::class, 'loginForm'])->middleware('guest')->name('login');
     Route::post('/login', [AdminController::class, 'login'])->middleware(['guest', 'throttle:5,1,login']);
-    Route::middleware('auth')->group(function () {
+    Route::middleware(['auth', 'cache.headers:no_store;private'])->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('admin');
         Route::get('/{page}', [AdminController::class, 'index'])->whereIn('page', ['analitik', 'paket', 'panduan', 'promo', 'cs', 'tampilan', 'api'])->name('admin.page');
         Route::post('/logout', [AdminController::class, 'logout'])->name('logout');

@@ -14,6 +14,7 @@ use App\Services\Track;
 use App\Services\Wa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
+use Illuminate\Validation\Rule;
 
 class SiteController extends Controller
 {
@@ -195,7 +196,7 @@ class SiteController extends Controller
         ]);
 
         $bundle = isset($input['paket']) ? Bundle::where('slug', $input['paket'])->where('published', true)->first() : null;
-        $product = isset($input['produk']) ? Product::where('slug', $input['produk'])->first() : null;
+        $product = isset($input['produk']) ? Product::published()->where('slug', $input['produk'])->first() : null;
         $promo = isset($input['promo']) ? Promo::visible()->where('slug', $input['promo'])->first() : null;
 
         $message = match (true) {
@@ -228,8 +229,8 @@ class SiteController extends Controller
         $data = $request->validate([
             'k' => 'nullable|in:chapter,end,ui',
             'pv' => 'nullable|integer',
-            'bundle' => 'required_without:k|string|exists:bundles,slug',
-            'chapter' => 'required_without:k|integer|min:1|max:12',
+            'bundle' => ['required_without:k', 'required_if:k,chapter', 'string', Rule::exists('bundles', 'slug')->where('published', true)],
+            'chapter' => 'required_without:k|required_if:k,chapter|integer|min:1|max:12',
             'depth' => 'nullable|integer|in:0,25,50,75,100',
             'active' => 'nullable|integer|min:0|max:86400',
             'a' => 'nullable|in:slide,zoom,back,tab',
