@@ -59,7 +59,7 @@
     @foreach($bundles as $bundle)
       @if($loop->first && $bundle->story)
         <a class="card lead" href="{{ route('bundle', $bundle->slug) }}">
-          <div class="slot wide">Foto paket {{ $bundle->name }}</div>
+          @if(! empty($bundle->story[0]['image']))<img class="lead-img" src="{{ brand_img($bundle->story[0]['image']) }}" alt="{{ $bundle->story[0]['alt'] ?? $bundle->name }}">@else<div class="slot wide">Foto paket {{ $bundle->name }}</div>@endif
           <div class="row"><h3>{{ $bundle->name }}</h3>@include('partials.price')</div>
           <p class="muted">{{ $bundle->contents }}</p>
           <b class="small" style="text-decoration:underline">Lihat cerita dan cara pakainya</b>
