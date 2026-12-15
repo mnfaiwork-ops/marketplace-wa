@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Bundle;
 use App\Models\Product;
 use App\Models\Promo;
+use App\Services\GuideDrafts;
 use App\Services\GuideImport;
 use App\Services\ImageLibrary;
 use Illuminate\Database\Seeder;
@@ -32,5 +33,7 @@ class DatabaseSeeder extends Seeder
                 }
             }
         }
+
+        GuideDrafts::load();
     }
 }

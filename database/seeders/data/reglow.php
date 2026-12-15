@@ -7,10 +7,10 @@ $pg = ['price_ends_on' => '2026-12-20', 'tag' => 'Mega Sale Serum PG', 'promo_sl
 
 return [
     'products' => [
-        ['slug' => 'perfect-glowing-serum', 'name' => 'Perfect Glowing Serum 20 mL', 'short' => 'Perfect Glowing Serum', 'price' => 90000],
-        ['slug' => 'night-cream', 'name' => 'Intensive Whitening Night Cream', 'short' => 'Night Cream', 'price' => 95000],
-        ['slug' => 'day-cream', 'name' => 'Rejuvenating Day Cream', 'short' => 'Day Cream', 'price' => 99000],
-        ['slug' => 'sunscreen-luxury', 'name' => 'Sunscreen Luxury 30 mL', 'short' => 'Sunscreen Luxury', 'price' => 99000],
+        ['slug' => 'perfect-glowing-serum', 'image' => 'lib/perfect-glowing-serum-kemasan.webp', 'name' => 'Perfect Glowing Serum 20 mL', 'short' => 'Perfect Glowing Serum', 'price' => 90000],
+        ['slug' => 'night-cream', 'image' => 'lib/night-cream-kemasan.webp', 'name' => 'Intensive Whitening Night Cream', 'short' => 'Night Cream', 'price' => 95000],
+        ['slug' => 'day-cream', 'image' => 'lib/day-cream-kemasan.webp', 'name' => 'Rejuvenating Day Cream', 'short' => 'Day Cream', 'price' => 99000],
+        ['slug' => 'sunscreen-luxury', 'image' => 'lib/sunscreen-luxury-kemasan.webp', 'name' => 'Sunscreen Luxury 30 mL', 'short' => 'Sunscreen Luxury', 'price' => 99000],
     ],
     'bundles' => [
         $pg + ['slug' => 'glow-pagi-malam', 'code' => 'PG1', 'name' => 'Glow Pagi Malam', 'contents' => 'Perfect Glowing Serum, Intensive Whitening Night Cream, Protect+ Physical Sunscreen', 'price' => 250500, 'was_price' => 285000, 'needs' => ['flek'], 'product_slugs' => ['perfect-glowing-serum', 'night-cream'],

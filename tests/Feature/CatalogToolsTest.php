@@ -58,10 +58,11 @@ class CatalogToolsTest extends TestCase
         Bundle::where('slug', 'spot-and-sun')->update(['published' => false, 'pinned' => true]);
         CatalogServer::tool(DeleteBundle::class, ['slug' => 'spot-and-sun'])->assertHasErrors();
 
+        $spot = Bundle::where('slug', 'spot-and-sun')->value('id');
         Bundle::where('slug', 'spot-and-sun')->update(['pinned' => false]);
         CatalogServer::tool(DeleteBundle::class, ['slug' => 'spot-and-sun'])->assertOk();
         $this->assertNull(Bundle::where('slug', 'spot-and-sun')->first());
-        $this->assertDatabaseCount('guide_steps', 0);
+        $this->assertDatabaseMissing('guide_steps', ['bundle_id' => $spot]);
     }
 
     public function test_update_promo_creates_sets_prices_and_checks_dates(): void
@@ -100,7 +101,7 @@ class CatalogToolsTest extends TestCase
             ['time_of_day' => 'pagi', 'title' => 'Cuci muka', 'how' => 'Bilas bersih.'],
             ['time_of_day' => 'pagi', 'title' => 'New Gold Serum', 'how' => '2 tetes.', 'product_slug' => 'new-gold-serum'],
             ['time_of_day' => 'malam', 'title' => 'Dark Spot', 'product_slug' => 'dark-spot'],
-        ], 'tips' => [['title' => 'Perih?', 'body' => 'Berhenti dulu.']]])->assertOk();
+        ], 'tips' => [['title' => 'Perih?', 'body' => 'Berhenti dulu.']], 'guide_live' => true])->assertOk();
         $this->get('/cara-pakai/gold-lawan-flek')->assertOk()->assertSee('Perih?');
 
         $bundle = Bundle::where('slug', 'gold-lawan-flek')->first();
@@ -168,5 +169,16 @@ class CatalogToolsTest extends TestCase
         $this->assertSame('lib/dark-spot-kemasan.webp', $product->image);
         $this->assertSame(['lib/dark-spot-kemasan-2.webp'], $product->gallery);
         $this->get('/produk/dark-spot')->assertOk()->assertSee('lib/dark-spot-kemasan-2.webp');
+    }
+
+    public function test_draft_guides_wait_for_review(): void
+    {
+        $bundle = Bundle::where('slug', 'gold-sampai-malam')->first();
+
+        $this->assertFalse($bundle->guide_live);
+        $this->assertSame(5, $bundle->guideSteps()->count());
+        $this->assertContains('tinted-sunscreen', $bundle->product_slugs);
+        $this->assertSame('', $bundle->guideSteps()->where('product_slug', 'day-cream')->value('how'));
+        $this->get('/cara-pakai/gold-sampai-malam')->assertNotFound();
     }
 }
